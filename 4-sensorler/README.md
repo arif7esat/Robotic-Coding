@@ -30,7 +30,7 @@ Yeni fikir: Arduino artık sadece "yan / sön" demiyor, **dış dünyayı ölç�
 
 ## Kod yapbozu (akıllı tahta)
 
-[**Kod Atölyesi'ni aç**](https://raw.githack.com/arif7esat/Robotic-Coding/main/kod-atolyesi/index.html): öğrenciler tahtada kod parçalarını parmakla sürükleyip boşluklara yerleştirir. Doğru parça yeşil, yanlış parça kırmızı yanıp söner.
+[**Kod Atölyesi'ni aç**](https://arif7esat.github.io/Robotic-Coding/kod-atolyesi/index.html): öğrenciler tahtada kod parçalarını parmakla sürükleyip boşluklara yerleştirir. Doğru parça yeşil, yanlış parça kırmızı yanıp söner.
 
 | Seviye | Konu | Kod |
 |---|---|---|
@@ -49,7 +49,7 @@ Yeni fikir: Arduino artık sadece "yan / sön" demiyor, **dış dünyayı ölç�
 
 ## Kod Yarışı (telefonla, Kahoot gibi)
 
-- **Tahta (öğretmen):** [ogretmen.html](https://raw.githack.com/arif7esat/Robotic-Coding/main/kod-yarisi/ogretmen.html): oda kodu, QR, katılanlar, seviye ve süre seçimi, canlı ilerleme, sıralama
-- **Telefon (öğrenci):** QR'ı okut ya da [kod-yarisi/index.html](https://raw.githack.com/arif7esat/Robotic-Coding/main/kod-yarisi/index.html) aç, oda kodu ve adını yaz
+- **Tahta (öğretmen):** [ogretmen.html](https://arif7esat.github.io/Robotic-Coding/kod-yarisi/ogretmen.html): oda kodu, QR, katılanlar, seviye ve süre seçimi, canlı ilerleme, sıralama
+- **Telefon (öğrenci):** QR'ı okut ya da [kod-yarisi/index.html](https://arif7esat.github.io/Robotic-Coding/kod-yarisi/index.html) aç, oda kodu ve adını yaz
 
 5 seviye, hepsi Işık Anahtarı kodu: İskelet → Değişkenler → Sensör → Karar → Ses ve zaman. Yanlış parçada ipucu çıkar. Puan: tamamlarsan 500 + hız bonusu (en fazla 500), her yanlış −50.
