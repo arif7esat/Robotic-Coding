@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kod Yarışı · Öğretmen</title>
+<style>
+:root{--bg:#e9e7e1;--panel:#f7f6f2;--ink:#1d232b;--muted:#6b7079;--line:#d6d3ca;--ok:#1f9d55;--bad:#d6342c;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
+button,select{font:inherit;color:inherit;cursor:pointer}
+.top{height:72px;display:flex;align-items:center;gap:18px;padding:0 24px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}.brand svg{width:32px;height:32px}
+.top .sp{flex:1}
+.bag{font-size:14px;color:var(--muted)}.nokta{display:inline-block;width:10px;height:10px;border-radius:50%;background:#bbb;margin-right:6px}
+.nokta.bagli{background:var(--ok)}.nokta.test{background:#e0a100}
+.kbtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;font-weight:700;font-size:14px}
+.ana{height:calc(100% - 72px);display:grid;grid-template-columns:360px 1fr;gap:20px;padding:20px 24px}
+.kutu{background:var(--panel);border:1px solid var(--line);border-radius:16px;min-height:0}
+/* sol: katılım */
+.katil{display:flex;flex-direction:column;padding:20px}
+.katil small{color:var(--muted);font-size:12px;font-weight:800;letter-spacing:1.2px}
+.odakod{font:800 76px/1 var(--mono);letter-spacing:8px;margin:6px 0 12px}
+.qr{width:200px;height:200px;border-radius:12px;background:#fff;border:1px solid var(--line);padding:8px;align-self:flex-start}
+.url{font:600 13px var(--mono);color:var(--muted);word-break:break-all;margin:10px 0 16px}
+.oyuncular{flex:1;overflow:auto;border-top:1px solid var(--line);padding-top:12px}
+.oy{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed #e2dfd7;font-weight:600}
+.oy .nokta{flex:none}.oy span{flex:1}.oy em{font:700 15px var(--mono);font-style:normal;color:var(--muted)}
+.oy.kopuk{opacity:.45}
+/* sağ */
+.sag{display:flex;flex-direction:column;padding:22px 26px;overflow:auto}
+h2{margin:0 0 4px;font-size:24px}.alt{color:var(--muted);margin-bottom:16px}
+.seviyeler{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.sv{border:2px solid var(--line);background:#fff;border-radius:14px;padding:14px;text-align:left;min-height:118px}
+.sv b{display:block;font-size:13px;color:var(--muted);letter-spacing:.8px}.sv strong{display:block;font-size:20px;margin:2px 0 4px}
+.sv span{font-size:13px;color:var(--muted)}
+.sv.secili{border-color:#1d232b;box-shadow:0 0 0 3px rgba(29,35,43,.12)}
+.sv.oynandi{background:#f1fbf5}
+.ayarlar{display:flex;align-items:center;gap:14px;margin:18px 0 0}
+select{height:54px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 14px;font-weight:700}
+.buyuk{height:58px;border:0;border-radius:14px;padding:0 28px;font-weight:800;font-size:18px;background:#1d232b;color:#fff}
+.buyuk.yesil{background:var(--ok)}.buyuk.gri{background:#e2dfd7;color:var(--ink)}
+.sayac{font:800 96px/1 var(--mono);margin:6px 0 4px}
+.sayac.az{color:var(--bad)}
+.cubuk{height:10px;background:#e2dfd7;border-radius:5px;overflow:hidden;margin-bottom:18px}.cubuk i{display:block;height:100%;background:#1d232b;transition:width .25s linear}
+.ilerleme{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.ilr{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ilr b{display:flex;justify-content:space-between;font-size:15px}.ilr b em{font:700 14px var(--mono);font-style:normal;color:var(--muted)}
+.ilr .bar{height:8px;background:#eceae4;border-radius:4px;margin-top:8px;overflow:hidden}.ilr .bar i{display:block;height:100%;background:#0f7c86}
+.ilr.bitti{border-color:#9bd8b3;background:#f1fbf5}.ilr.bitti .bar i{background:var(--ok)}
+.tablo{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.tsat{display:grid;grid-template-columns:56px 1fr 110px 120px;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;
+  animation:gel .45s ease both}
+.tsat .no{font:800 28px var(--mono);color:var(--muted)}.tsat .ad{font-size:22px;font-weight:800}
+.tsat .tp{font:700 18px var(--mono);color:var(--ok);text-align:right}.tsat .top-p{font:800 28px var(--mono);text-align:right}
+.tsat.ilk{background:#1d232b;color:#fff;border-color:#1d232b}.tsat.ilk .no{color:#ffd166}
+.tsat.iki .no{color:#9aa3ad}.tsat.uc .no{color:#c98f5a}
+@keyframes gel{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.gizli{display:none!important}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><svg viewBox="0 0 34 34"><rect x="5" y="5" width="24" height="24" rx="5" fill="#1d232b"/><g stroke="#1d232b" stroke-width="2.4" stroke-linecap="round"><path d="M10 1v4M17 1v4M24 1v4M10 29v4M17 29v4M24 29v4M1 10h4M1 17h4M1 24h4M29 10h4M29 17h4M29 24h4"/></g><circle cx="17" cy="17" r="5" fill="#0f7c86"/></svg>Kod Yarışı · Öğretmen</div>
+  <div class="bag"><span class="nokta" id="nokta"></span><span id="bagYazi">Bağlanıyor…</span></div>
+  <div class="sp"></div>
+  <button class="kbtn" id="sifirla">Puanları sıfırla</button>
+  <button class="kbtn" id="yeniOda">Yeni oda</button>
+</div>
+<div class="ana">
+  <div class="kutu katil">
+    <small>ODA KODU</small>
+    <div class="odakod" id="odaKod">----</div>
+    <img class="qr" id="qr" alt="Katılım QR kodu">
+    <div class="url" id="url"></div>
+    <small>KATILANLAR · <span id="kisi">0</span></small>
+    <div class="oyuncular" id="oyuncular"></div>
+  </div>
+  <div class="kutu sag">
+    <!-- seviye seç -->
+    <div id="vSec">
+      <h2>Seviye seç</h2><div class="alt">Kod: <b>Isik_Anahtari_S01.ino</b> · Öğrenciler sadece seçtiğin seviyeyi çözer.</div>
+      <div class="seviyeler" id="seviyeler"></div>
+      <div class="ayarlar">
+        <select id="sure"><option value="60">60 saniye</option><option value="90" selected>90 saniye</option><option value="120">120 saniye</option><option value="180">180 saniye</option></select>
+        <button class="buyuk yesil" id="baslat">Seviyeyi başlat</button>
+        <button class="buyuk gri" id="genelSira">Genel sıralama</button>
+      </div>
+    </div>
+    <!-- oyun sürüyor -->
+    <div id="vOyun" class="gizli">
+      <h2 id="oBaslik"></h2><div class="alt" id="oAlt"></div>
+      <div class="sayac" id="sayac">0:00</div>
+      <div class="cubuk"><i id="cubuk"></i></div>
+      <div class="ilerleme" id="ilerleme"></div>
+      <div class="ayarlar"><button class="buyuk" id="erkenBitir">Süreyi bitir, sıralamayı göster</button></div>
+    </div>
+    <!-- sıralama -->
+    <div id="vSira" class="gizli">
+      <h2 id="sBaslik">Sıralama</h2><div class="alt" id="sAlt"></div>
+      <div class="tablo" id="tablo"></div>
+      <div class="ayarlar"><button class="buyuk" id="sonraki">Sonraki seviye</button><button class="buyuk gri" id="seviyeSec">Seviye seç</button></div>
+    </div>
+  </div>
+</div>
+
+<script src="ayar.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="ortak.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+/* Durum her değişiklikte kaydedilir: sayfa yenilenince ya da geri gelince kaldığı yerden devam eder. */
+let D = kayit.al('ky-ogretmen', null);
+if (!D || !D.oda) D = yeniDurum();
+function yeniDurum(oda) { return {oda: oda || String(1000 + Math.floor(Math.random() * 9000)), oyuncular: {}, tur: 0, seviye: 0, sureMs: 90000, bitis: 0, asama: 'bekle', oynanan: []}; }
+const kaydet = () => kayit.yaz('ky-ogretmen', D);
+let ag = null, sayac = null;
+
+function baslatBaglanti() {
+  $('#odaKod').textContent = D.oda;
+  const url = new URL('index.html?oda=' + D.oda, location.href).href;
+  $('#url').textContent = url;
+  $('#qr').src = 'https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=0&data=' + encodeURIComponent(url);
+  ag = baglan(D.oda, mesaj, st => {
+    $('#nokta').className = 'nokta ' + (st === 'bagli' ? 'bagli' : st === 'test' ? 'test' : '');
+    $('#bagYazi').textContent = st === 'bagli' ? 'Bağlı' : st === 'test' ? 'Test modu: sadece bu bilgisayardaki sekmeler (ayar.js boş)' : st === 'kopuk' ? 'Bağlantı koptu, yenileyin' : 'Bağlanıyor…';
+    if (st === 'bagli' || st === 'test') yayinla();
+  });
+}
+
+/* ---------- öğrencilerden gelen ---------- */
+function oyuncu(m) {
+  const o = D.oyuncular[m.id] || (D.oyuncular[m.id] = {id: m.id, ad: m.ad, toplam: 0, turlar: {}});
+  if (m.ad) o.ad = m.ad; o.son = Date.now(); return o;
+}
+function mesaj(m) {
+  if (!m || !m.id) return;
+  const o = oyuncu(m);
+  if (m.t === 'katil') { kaydet(); yayinla(); }
+  if (m.t === 'ilerleme' && m.tur === D.tur) { o.turlar[m.tur] = Object.assign(o.turlar[m.tur] || {}, {dogru: m.dogru, toplam: m.toplam, yanlis: m.yanlis}); kaydet(); }
+  if (m.t === 'sonuc' && m.tur === D.tur) {
+    const onceki = o.turlar[m.tur] || {};
+    if (!onceki.bitti) {                                 // aynı sonuç iki kez sayılmasın
+      o.turlar[m.tur] = {dogru: m.dogru, toplam: m.toplam, yanlis: m.yanlis, puan: m.puan, tamam: m.tamam, sureSn: m.sureSn, bitti: true};
+      o.toplam += m.puan; kaydet();
+      const aktifler = aktifOyuncular();
+      if (D.asama === 'oyun' && aktifler.length && aktifler.every(x => (x.turlar[D.tur] || {}).bitti)) setTimeout(siralamayaGec, 1200);
+    }
+  }
+  ciz();
+}
+const aktifOyuncular = () => Object.values(D.oyuncular).filter(o => Date.now() - (o.son || 0) < 30000);
+
+/* ---------- öğrencilere giden ---------- */
+function siralamaListesi() {
+  return Object.values(D.oyuncular).map(o => ({id: o.id, ad: o.ad, toplam: o.toplam, turPuan: (o.turlar[D.tur] || {}).puan || 0}))
+    .sort((a, b) => b.toplam - a.toplam || b.turPuan - a.turPuan);
+}
+function yayinla() {
+  if (!ag) return;
+  const oy = {}; Object.values(D.oyuncular).forEach(o => oy[o.id] = {toplam: o.toplam});
+  ag.gonder({t: 'durum', asama: D.asama, tur: D.tur, seviye: D.seviye, sureMs: D.sureMs, bitis: D.bitis, simdi: Date.now(),
+    siralama: D.asama === 'siralama' ? siralamaListesi() : null, oyuncular: oy});
+}
+setInterval(() => { yayinla(); ciz(); }, 4000);          // geç katılan ya da sayfayı yenileyen telefonlar yakalasın
+
+/* ---------- akış ---------- */
+let secilen = D.seviye || 0;
+$('#baslat').onclick = () => {
+  D.tur += 1; D.seviye = secilen; D.sureMs = +$('#sure').value * 1000; D.bitis = Date.now() + D.sureMs + 1500; D.asama = 'oyun';
+  if (!D.oynanan.includes(secilen)) D.oynanan.push(secilen);
+  kaydet(); yayinla(); ciz();
+};
+function siralamayaGec() { if (D.asama !== 'oyun') return; D.asama = 'siralama'; kaydet(); yayinla(); ciz(); }
+$('#erkenBitir').onclick = siralamayaGec;
+$('#sonraki').onclick = () => { secilen = Math.min(SEVIYELER.length - 1, D.seviye + 1); D.asama = 'bekle'; kaydet(); yayinla(); ciz(); };
+$('#seviyeSec').onclick = () => { D.asama = 'bekle'; kaydet(); yayinla(); ciz(); };
+$('#genelSira').onclick = () => { D.asama = 'siralama'; kaydet(); yayinla(); ciz(); };
+$('#yeniOda').onclick = () => { if (confirm('Yeni oda açılsın mı? Öğrenciler yeni kodla tekrar katılmalı, bu odadaki puanlar silinir.')) { D = yeniDurum(); kaydet(); location.reload(); } };
+$('#sifirla').onclick = () => { if (confirm('Bütün puanlar sıfırlansın mı? Öğrenciler odada kalır.')) {
+  Object.values(D.oyuncular).forEach(o => { o.toplam = 0; o.turlar = {}; }); D.oynanan = []; D.asama = 'bekle'; kaydet(); yayinla(); ciz(); } };
+
+/* ---------- çizim ---------- */
+function ciz() {
+  const oys = Object.values(D.oyuncular).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+  $('#kisi').textContent = aktifOyuncular().length;
+  $('#oyuncular').innerHTML = oys.map(o => '<div class="oy' + (Date.now() - (o.son || 0) < 30000 ? '' : ' kopuk') + '"><span class="nokta bagli"></span><span>' + esc(o.ad) + '</span><em>' + o.toplam + '</em></div>').join('');
+  $('#vSec').classList.toggle('gizli', D.asama !== 'bekle');
+  $('#vOyun').classList.toggle('gizli', D.asama !== 'oyun');
+  $('#vSira').classList.toggle('gizli', D.asama !== 'siralama');
+  if (D.asama === 'bekle') {
+    $('#seviyeler').innerHTML = SEVIYELER.map((s, i) => '<button class="sv' + (i === secilen ? ' secili' : '') + (D.oynanan.includes(i) ? ' oynandi' : '') + '" data-i="' + i + '"><b>SEVİYE ' + (i + 1) + '</b><strong>' + esc(s.ad) + '</strong><span>' + esc(s.konu) + '</span></button>').join('');
+    document.querySelectorAll('.sv').forEach(b => b.onclick = () => { secilen = +b.dataset.i; ciz(); });
+  }
+  if (D.asama === 'oyun') {
+    const sv = SEVIYELER[D.seviye];
+    $('#oBaslik').textContent = 'Seviye ' + (D.seviye + 1) + ' · ' + sv.ad; $('#oAlt').textContent = sv.konu;
+    const akt = aktifOyuncular(), biten = akt.filter(o => (o.turlar[D.tur] || {}).bitti).length;
+    $('#oAlt').textContent = sv.konu + ' · ' + biten + ' / ' + akt.length + ' kişi bitirdi';
+    $('#ilerleme').innerHTML = akt.sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(o => { const t = o.turlar[D.tur] || {}, top = t.toplam || sv.bosluk.length;
+      return '<div class="ilr' + (t.bitti ? ' bitti' : '') + '"><b>' + esc(o.ad) + '<em>' + (t.bitti ? t.puan + ' p' : (t.dogru || 0) + '/' + top) + '</em></b><div class="bar"><i style="width:' + (100 * (t.dogru || 0) / top) + '%"></i></div></div>'; }).join('');
+    sayacCiz();
+  }
+  if (D.asama === 'siralama') {
+    const l = siralamaListesi();
+    const sv = SEVIYELER[D.seviye];
+    $('#sBaslik').textContent = D.tur ? 'Sıralama · Seviye ' + (D.seviye + 1) + ' sonrası' : 'Genel sıralama';
+    $('#sAlt').textContent = D.tur ? 'Yeşil: bu seviyede alınan puan · sağda toplam puan' : '';
+    if (!$('#tablo').dataset.imza || $('#tablo').dataset.imza !== JSON.stringify(l)) {
+      $('#tablo').dataset.imza = JSON.stringify(l);
+      $('#tablo').innerHTML = l.slice(0, 10).map((x, i) => '<div class="tsat' + (i === 0 ? ' ilk' : i === 1 ? ' iki' : i === 2 ? ' uc' : '') + '" style="animation-delay:' + (i * 90) + 'ms"><span class="no">' + (i + 1) + '</span><span class="ad">' + esc(x.ad) + '</span><span class="tp">+' + x.turPuan + '</span><span class="top-p">' + x.toplam + '</span></div>').join('') || '<div class="alt">Henüz puan yok.</div>';
+    }
+    $('#sonraki').classList.toggle('gizli', D.seviye >= SEVIYELER.length - 1);
+  }
+}
+function sayacCiz() {
+  clearInterval(sayac);
+  const adim = () => {
+    if (D.asama !== 'oyun') return clearInterval(sayac);
+    const k = Math.max(0, D.bitis - Date.now()), s = Math.ceil(k / 1000);
+    $('#sayac').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    $('#sayac').classList.toggle('az', k < 10000);
+    $('#cubuk').style.width = Math.min(100, 100 * k / D.sureMs) + '%';
+    if (k <= 0) setTimeout(siralamayaGec, 2500);        // telefonlardan son sonuçlar gelsin
+    if (k <= 0) clearInterval(sayac);
+  };
+  adim(); sayac = setInterval(adim, 250);
+}
+baslatBaglanti(); ciz();
+</script>
+</body>
+</html>

@@ -42,3 +42,14 @@ Yeni fikir: Arduino artık sadece "yan / sön" demiyor, **dış dünyayı ölç�
 | Profesyonel | Kalibrasyon, yumuşatma, `millis` | Ekstra_Pro_S01 |
 
 İnternet olmadan da çalışır: `kod-atolyesi/index.html` dosyasını USB bellekle tahtaya kopyalayıp çift tıklamak yeter.
+
+## Işık Anahtarı (önerilen ders kodu)
+
+[Isik_Anahtari_S01](S01_isik_theremini/Isik_Anahtari_S01/Isik_Anahtari_S01.ino): aydınlıkta buzzer öter, LDR elle kapatılınca **tamamen susar**. Aktif ve pasif buzzerla çalışır. Kartı açarken LDR'nin üstünü kapatma; ders sırasında ışık değişirse RESET'e bas.
+
+## Kod Yarışı (telefonla, Kahoot gibi)
+
+- **Tahta (öğretmen):** [ogretmen.html](https://raw.githack.com/arif7esat/Robotic-Coding/main/kod-yarisi/ogretmen.html): oda kodu, QR, katılanlar, seviye ve süre seçimi, canlı ilerleme, sıralama
+- **Telefon (öğrenci):** QR'ı okut ya da [kod-yarisi/index.html](https://raw.githack.com/arif7esat/Robotic-Coding/main/kod-yarisi/index.html) aç, oda kodu ve adını yaz
+
+5 seviye, hepsi Işık Anahtarı kodu: İskelet → Değişkenler → Sensör → Karar → Ses ve zaman. Yanlış parçada ipucu çıkar. Puan: tamamlarsan 500 + hız bonusu (en fazla 500), her yanlış −50.
