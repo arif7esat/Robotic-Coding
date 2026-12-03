@@ -205,6 +205,9 @@ setInterval(() => { yayinla(); ciz(); }, 4000);          // geç katılan ya da 
 
 /* ---------- akış ---------- */
 let secilen = D.seviye || 0;
+/* Seviye seçilince önerilen süre de seçilir (tıklama, "Sonraki seviye" ve sayfa açılışı) */
+function seviyeyiSec(i) { secilen = i; $('#sure').value = String(SEVIYELER[i].sure || 90); }
+seviyeyiSec(secilen);
 $('#baslat').onclick = () => {
   D.tur += 1; D.seviye = secilen; D.sureMs = +$('#sure').value * 1000; D.bitis = Date.now() + D.sureMs + 1500; D.asama = 'oyun';
   if (!D.oynanan.includes(secilen)) D.oynanan.push(secilen);
@@ -212,7 +215,7 @@ $('#baslat').onclick = () => {
 };
 function siralamayaGec() { if (D.asama !== 'oyun') return; D.asama = 'siralama'; kaydet(); yayinla(); ciz(); }
 $('#erkenBitir').onclick = siralamayaGec;
-$('#sonraki').onclick = () => { secilen = Math.min(SEVIYELER.length - 1, D.seviye + 1); D.asama = 'bekle'; kaydet(); yayinla(); ciz(); };
+$('#sonraki').onclick = () => { seviyeyiSec(Math.min(SEVIYELER.length - 1, D.seviye + 1)); D.asama = 'bekle'; kaydet(); yayinla(); ciz(); };
 $('#seviyeSec').onclick = () => { D.asama = 'bekle'; kaydet(); yayinla(); ciz(); };
 $('#genelSira').onclick = () => { D.asama = 'siralama'; kaydet(); yayinla(); ciz(); };
 $('#yeniOda').onclick = () => { if (confirm('Yeni oda açılsın mı? Öğrenciler yeni kodla tekrar katılmalı, bu odadaki puanlar silinir.')) { D = yeniDurum(); kaydet(); location.reload(); } };
@@ -229,7 +232,7 @@ function ciz() {
   $('#vSira').classList.toggle('gizli', D.asama !== 'siralama');
   if (D.asama === 'bekle') {
     $('#seviyeler').innerHTML = SEVIYELER.map((s, i) => (i === 0 || SEVIYELER[i - 1].tip !== s.tip ? '<div class="grup">' + esc(TIP_AD[s.tip]) + '</div>' : '') + '<button class="sv' + (i === secilen ? ' secili' : '') + (D.oynanan.includes(i) ? ' oynandi' : '') + '" data-i="' + i + '"><b>SEVİYE ' + (i + 1) + '</b><strong>' + esc(s.ad) + '</strong><span>' + esc(s.konu) + '</span></button>').join('');
-    document.querySelectorAll('.sv').forEach(b => b.onclick = () => { secilen = +b.dataset.i; $('#sure').value = String(SEVIYELER[secilen].sure || 90); ciz(); });
+    document.querySelectorAll('.sv').forEach(b => b.onclick = () => { seviyeyiSec(+b.dataset.i); ciz(); });
   }
   if (D.asama === 'oyun') {
     const sv = SEVIYELER[D.seviye];

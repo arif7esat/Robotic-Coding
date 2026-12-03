@@ -6,6 +6,51 @@ Derste kaçırdın mı? Evde yeniden kurmak mı istiyorsun? Aşağıdaki yol har
 
 ---
 
+## ⚡ Derste hızlı erişim
+
+### 📱 Öğrenciler için
+
+| Ne yapacaksın? | Bağlantı |
+|---|---|
+| 🏁 **Kod Yarışı'na katıl** (telefonla) | Tahtadaki **QR'ı okut** ya da [**Kod Yarışı'nı aç**](https://arif7esat.github.io/Robotic-Coding/kod-yarisi/index.html) → tahtadaki **oda kodunu** ve **adını** yaz |
+| 🖥️ Dersi evde tekrar et (kit olmadan) | Aşağıdaki **Evde dene: Wokwi simülasyonları** tablosu · [wokwi-evde-dene/](wokwi-evde-dene/) |
+| 💡 Bugünkü dersin kodu (S01) | [Işık Anahtarı](4-sensorler/S01_isik_theremini/Isik_Anahtari_S01/Isik_Anahtari_S01.ino) · [Işık Theremini](4-sensorler/S01_isik_theremini/Adim2_Kod_S01/Adim2_Kod_S01.ino) |
+| 🔧 Arduino'yu kur, kodu karta yükle | [Başlarken](rehber/BASLARKEN.md) |
+| 🆘 Bir şey çalışmıyor | [Sorun giderme](rehber/SORUN-GIDERME.md) |
+| 📖 Bir kelimeyi bilmiyorum | [Sözlük](rehber/SOZLUK.md) |
+
+### 🧑‍🏫 Öğretmen için (akıllı tahta)
+
+**Şu anki ders: S01 · Işık sensörü (LDR + buzzer)**, ders akışı sırasıyla:
+
+| Ders anı | Tahtada aç | Not |
+|---|---|---|
+| 1️⃣ Devreyi kur | [Adım 1 · Doküman (PDF)](4-sensorler/S01_isik_theremini/Adim1_Dokuman_S01.pdf) | Parçalar, montaj, kontrol listesi |
+| 2️⃣ Kodu göster ve yükle | [**Işık Anahtarı** (önerilen)](4-sensorler/S01_isik_theremini/Isik_Anahtari_S01/Isik_Anahtari_S01.ino) · [Işık Theremini](4-sensorler/S01_isik_theremini/Adim2_Kod_S01/Adim2_Kod_S01.ino) | Kartı açarken LDR'nin üstü **açık** olsun; ışık değişirse RESET |
+| 3️⃣ Kod yapbozu (tahtada, parmakla) | [**Kod Atölyesi**](https://arif7esat.github.io/Robotic-Coding/kod-atolyesi/index.html) | İnternetsiz de çalışır: `kod-atolyesi/index.html` dosyasını USB'den çift tıkla |
+| 4️⃣ Kod Yarışı (telefonlarla) | [**Kod Yarışı · Tahta**](https://arif7esat.github.io/Robotic-Coding/kod-yarisi/ogretmen.html) | QR'ı göster → öğrenciler katılır → seviye seç → **Seviyeyi başlat**. İnternet gerekir |
+| 5️⃣ Görevler | [Adım 3 · Görev (PDF)](4-sensorler/S01_isik_theremini/Adim3_Gorev_S01.pdf) | Devreye dokunmadan, sadece kod |
+| 6️⃣ Cevaplar | [Adım 4 · Cevap (PDF)](4-sensorler/S01_isik_theremini/Adim4_Cevap_Dokuman_S01.pdf) · [cevap kodu](4-sensorler/S01_isik_theremini/Adim4_Cevap_S01/Adim4_Cevap_S01.ino) | Kodda `GOREV = 1, 2, 3` |
+| ➕ Erken bitirenlere | [Karar](4-sensorler/S01_isik_theremini/Ekstra_Karar_S01/Ekstra_Karar_S01.ino) · [Döngü](4-sensorler/S01_isik_theremini/Ekstra_Dongu_S01/Ekstra_Dongu_S01.ino) · [Profesyonel](4-sensorler/S01_isik_theremini/Ekstra_Pro_S01/Ekstra_Pro_S01.ino) | Aynı devre |
+
+**Kod Yarışı'nda 15 seviye var**, hepsi Işık Anahtarı kodu üzerinde. Seviyeye tıklayınca önerilen süre kendiliğinden seçilir.
+
+| Tür | Seviyeler | Öğrenci ne yapar? |
+|---|---|---|
+| Boşluk doldur | 1–6 (6. seviye: Usta, 10 boşluk) | Eksik parçayı boşluğa yerleştirir |
+| Satırları sırala | 7–9 | Karışık satırları doğru sıraya koyar |
+| Hata avı | 10–12 | Belirtiyi okur, hatalı satırı bulur, doğrusunu seçer |
+| Ne olur? | 13–15 | Kodu okur, "şunu değiştirirsek ne olur?" sorusunu cevaplar |
+
+**Tahta ipuçları:**
+- **Kodu büyük göstermek:** `.ino` bağlantısını aç, `Ctrl` + `+` ile yazıyı büyüt. Sadece kodu görmek için sağ üstteki **Raw** düğmesine bas.
+- **Kod Yarışı:** Her seviyeden sonra sıralama çıkar. **Sonraki seviye** ile devam et. Sayfa yenilense de oda ve puanlar kaybolmaz. Yeni sınıf için **Yeni oda** düğmesine bas.
+- **Eski bölümler:** Her bölümün sayfasında dokümanlar, kodlar ve cevaplar tek tabloda: [1. Bölüm](1-arduino-temelleri/) ([kitapçık](1-arduino-temelleri/Arduino_Temelleri.pdf)) · [2. Bölüm](2-matris-ile-kodlama/) ([kitapçık](2-matris-ile-kodlama/Matris_ile_Kodlama_Kod_Mantigi.pdf)) · [3. Bölüm](3-stacker/) ([kitapçık](3-stacker/Stacker_Ders_Kitapcigi.pdf)) · [4. Bölüm](4-sensorler/)
+
+> Kod Atölyesi ve Kod Yarışı bağlantıları açılmıyorsa GitHub Pages kapalıdır: depoda **Settings → Pages → Branch: `main`, klasör: `/ (root)` → Save**. 1–2 dakika sonra açılır.
+
+---
+
 ## 🧭 Yol haritası
 
 Bölümleri **sırayla** takip et. Devre 1. bölümde adım adım kurulur, sonra hiç sökülmez: 2. ve 3. bölümde sadece kod değişir.

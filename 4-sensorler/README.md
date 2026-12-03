@@ -52,4 +52,4 @@ Yeni fikir: Arduino artık sadece "yan / sön" demiyor, **dış dünyayı ölç�
 - **Tahta (öğretmen):** [ogretmen.html](https://arif7esat.github.io/Robotic-Coding/kod-yarisi/ogretmen.html): oda kodu, QR, katılanlar, seviye ve süre seçimi, canlı ilerleme, sıralama
 - **Telefon (öğrenci):** QR'ı okut ya da [kod-yarisi/index.html](https://arif7esat.github.io/Robotic-Coding/kod-yarisi/index.html) aç, oda kodu ve adını yaz
 
-5 seviye, hepsi Işık Anahtarı kodu: İskelet → Değişkenler → Sensör → Karar → Ses ve zaman. Yanlış parçada ipucu çıkar. Puan: tamamlarsan 500 + hız bonusu (en fazla 500), her yanlış −50.
+15 seviye, 4 oyun türü, hepsi Işık Anahtarı kodu: **Boşluk doldur** (1–6), **Satırları sırala** (7–9), **Hata avı** (10–12), **Ne olur?** (13–15). Yanlış cevapta ipucu, doğru cevapta açıklama çıkar. Seviyeye tıklayınca önerilen süre kendiliğinden seçilir. Puan: tamamlarsan 500 + hız bonusu (en fazla 500), her yanlış −50.
