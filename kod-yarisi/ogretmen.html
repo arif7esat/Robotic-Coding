@@ -106,16 +106,38 @@ select{height:54px;border:1px solid var(--line);border-radius:12px;background:#f
 </div>
 
 <script src="ayar.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="ortak.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 /* Durum her değişiklikte kaydedilir: sayfa yenilenince ya da geri gelince kaldığı yerden devam eder. */
-let D = kayit.al('ky-ogretmen', null);
-if (!D || !D.oda) D = yeniDurum();
+let D = temizDurum(kayit.al('ky-ogretmen', null)) || yeniDurum();
+/* Kayıtlı durum da denetlenir (eski ya da bozulmuş veri tahtayı bozmasın) */
+function temizDurum(d) {
+  if (!d || typeof d !== 'object' || !/^\d{4}$/.test(d.oda)) return null;
+  const oy = {};
+  Object.entries(d.oyuncular || {}).forEach(([id, o]) => {
+    const ad = temizAd(o && o.ad);
+    if (!gecerliId(id) || ad.length < 2) return;
+    const turlar = {};
+    Object.entries(o.turlar || {}).forEach(([t, x]) => { if (/^\d+$/.test(t) && x && typeof x === 'object') turlar[t] = {
+      dogru: tamsayi(x.dogru, 0, 99), toplam: tamsayi(x.toplam, 1, 99), yanlis: tamsayi(x.yanlis, 0, 999), puan: tamsayi(x.puan, 0, 1000),
+      tamam: x.tamam === true, sureSn: tamsayi(x.sureSn, 0, 600), bitti: x.bitti === true}; });
+    oy[id] = {id, ad, toplam: tamsayi(o.toplam, 0, 1e6), turlar, son: tamsayi(o.son, 0, Date.now())};
+  });
+  return {oda: d.oda, oyuncular: oy, tur: tamsayi(d.tur, 0, 1e6), seviye: tamsayi(d.seviye, 0, SEVIYELER.length - 1),
+    sureMs: tamsayi(d.sureMs, 10000, 600000), bitis: tamsayi(d.bitis, 0, 1e15), asama: ['bekle', 'oyun', 'siralama'].includes(d.asama) ? d.asama : 'bekle',
+    oynanan: Array.isArray(d.oynanan) ? d.oynanan.filter(i => Number.isInteger(i) && SEVIYELER[i]) : []};
+}
 function yeniDurum(oda) { return {oda: oda || String(1000 + Math.floor(Math.random() * 9000)), oyuncular: {}, tur: 0, seviye: 0, sureMs: 90000, bitis: 0, asama: 'bekle', oynanan: []}; }
 const kaydet = () => kayit.yaz('ky-ogretmen', D);
 let ag = null, sayac = null;
+/* Mesaj seli tahtayı dondurmasın: çizim, kayıt ve yayın seyreltilir */
+const EN_FAZLA_OYUNCU = 60;
+let cizBekliyor = false, kayitZ = null, yayinZ = null;
+const cizSonra = () => { if (cizBekliyor) return; cizBekliyor = true; requestAnimationFrame(() => { cizBekliyor = false; ciz(); }); };
+const kaydetSonra = () => { clearTimeout(kayitZ); kayitZ = setTimeout(kaydet, 300); };
+const yayinlaSonra = () => { if (yayinZ) return; yayinZ = setTimeout(() => { yayinZ = null; yayinla(); }, 700); };
 
 function baslatBaglanti() {
   $('#odaKod').textContent = D.oda;
@@ -130,25 +152,39 @@ function baslatBaglanti() {
 }
 
 /* ---------- öğrencilerden gelen ---------- */
-function oyuncu(m) {
-  const o = D.oyuncular[m.id] || (D.oyuncular[m.id] = {id: m.id, ad: m.ad, toplam: 0, turlar: {}});
-  if (m.ad) o.ad = m.ad; o.son = Date.now(); return o;
+function oyuncu(id, ad) {
+  // ad sadece ilk katılışta alınır: başkası aynı kimlikle mesaj atıp adı değiştiremez
+  const o = Object.prototype.hasOwnProperty.call(D.oyuncular, id) ? D.oyuncular[id] : (D.oyuncular[id] = {id, ad, toplam: 0, turlar: {}});
+  o.son = Date.now(); return o;
 }
+/* Telefonlardan gelen her şey denetlenir: yanlış biçimli ya da uydurma mesaj tahtayı bozamaz */
 function mesaj(m) {
-  if (!m || !m.id) return;
-  const o = oyuncu(m);
-  if (m.t === 'katil') { kaydet(); yayinla(); }
-  if (m.t === 'ilerleme' && m.tur === D.tur) { o.turlar[m.tur] = Object.assign(o.turlar[m.tur] || {}, {dogru: m.dogru, toplam: m.toplam, yanlis: m.yanlis}); kaydet(); }
-  if (m.t === 'sonuc' && m.tur === D.tur) {
-    const onceki = o.turlar[m.tur] || {};
+  if (!m || typeof m !== 'object' || !gecerliId(m.id) || !['katil', 'nabiz', 'ilerleme', 'sonuc'].includes(m.t)) return;
+  const ad = temizAd(m.ad);
+  const yeni = !Object.prototype.hasOwnProperty.call(D.oyuncular, m.id);
+  if (yeni && (ad.length < 2 || Object.keys(D.oyuncular).length >= EN_FAZLA_OYUNCU)) return;
+  const o = oyuncu(m.id, ad);
+  const toplam = SEVIYELER[D.seviye].bosluk.length;
+  if (m.t === 'katil' || yeni) { kaydetSonra(); yayinlaSonra(); }
+  if (m.t === 'ilerleme' && m.tur === D.tur) {
+    const t = o.turlar[D.tur] || {};
+    if (!t.bitti) { o.turlar[D.tur] = Object.assign(t, {dogru: tamsayi(m.dogru, 0, toplam), toplam, yanlis: Math.max(t.yanlis || 0, tamsayi(m.yanlis, 0, 999))}); kaydetSonra(); }
+  }
+  if (m.t === 'sonuc' && m.tur === D.tur && Date.now() < D.bitis + 5000) {
+    const onceki = o.turlar[D.tur] || {};
     if (!onceki.bitti) {                                 // aynı sonuç iki kez sayılmasın
-      o.turlar[m.tur] = {dogru: m.dogru, toplam: m.toplam, yanlis: m.yanlis, puan: m.puan, tamam: m.tamam, sureSn: m.sureSn, bitti: true};
-      o.toplam += m.puan; kaydet();
+      const dogru = tamsayi(m.dogru, 0, toplam), yanlis = Math.max(onceki.yanlis || 0, tamsayi(m.yanlis, 0, 999));
+      const tamam = m.tamam === true && dogru === toplam;
+      // tahta puanın üst sınırını kendi saatiyle hesaplar; telefon bundan fazlasını yazamaz (+15: ağ gecikmesi payı)
+      const ust = puanHesapla({bitti: tamam, dogru, toplam, yanlis, kalanMs: D.bitis - Date.now(), sureMs: D.sureMs});
+      const puan = Math.min(tamsayi(m.puan, 0, 1000), ust + 15);
+      o.turlar[D.tur] = {dogru, toplam, yanlis, puan, tamam, sureSn: tamsayi(m.sureSn, 0, 600), bitti: true};
+      o.toplam = tamsayi(o.toplam, 0, 1e6) + puan; kaydetSonra();
       const aktifler = aktifOyuncular();
       if (D.asama === 'oyun' && aktifler.length && aktifler.every(x => (x.turlar[D.tur] || {}).bitti)) setTimeout(siralamayaGec, 1200);
     }
   }
-  ciz();
+  cizSonra();
 }
 const aktifOyuncular = () => Object.values(D.oyuncular).filter(o => Date.now() - (o.son || 0) < 30000);
 

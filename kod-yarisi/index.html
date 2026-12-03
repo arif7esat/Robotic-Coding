@@ -135,7 +135,7 @@ input.kod{font:700 28px var(--mono);letter-spacing:8px;text-align:center}
 </div></section>
 
 <script src="ayar.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="ortak.js"></script>
 <script>
 const $ = s => document.querySelector(s);
@@ -149,15 +149,17 @@ const urlOda = new URLSearchParams(location.search).get('oda');
 $('#gOda').value = urlOda || (ben && ben.oda) || '';
 $('#gAd').value = (ben && ben.ad) || '';
 $('#gBtn').onclick = () => {
-  const oda = $('#gOda').value.trim(), ad = $('#gAd').value.trim().replace(/\s+/g, ' ');
+  const oda = $('#gOda').value.trim(), ad = temizAd($('#gAd').value);
   if (!/^\d{4}$/.test(oda)) return $('#gHata').textContent = 'Oda kodu 4 haneli bir sayı.';
   if (ad.length < 2) return $('#gHata').textContent = 'Adını yaz (en az 2 harf).';
-  ben = {id: (ben && ben.oda === oda && ben.id) || Math.random().toString(36).slice(2, 10), ad, oda};
+  ben = {id: (ben && ben.oda === oda && ben.ad === ad && ben.id) || Math.random().toString(36).slice(2, 10), ad, oda};
   kayit.yaz('ky-ogr', ben); basla();
 };
 $('#bCik').onclick = () => { kayit.yaz('ky-ogr', null); location.href = location.pathname; };
 
 function basla() {
+  // başka odalardan kalan tur kayıtlarını temizle
+  Object.keys(localStorage).filter(k => k.startsWith('ky-tur-') && !k.startsWith('ky-tur-' + ben.oda + '-')).forEach(k => localStorage.removeItem(k));
   $('#bAd').textContent = ben.ad; $('#bOda').textContent = ben.oda;
   ekran('eBekle');
   ag = baglan(ben.oda, mesaj, st => {
@@ -171,22 +173,29 @@ function basla() {
 
 /* ---------- öğretmenden gelen ---------- */
 function mesaj(m) {
-  if (m.t !== 'durum') return;
-  durum = m; saatFark = Date.now() - m.simdi;
+  // sadece doğru biçimdeki öğretmen mesajları kabul edilir
+  if (!m || m.t !== 'durum' || !['bekle', 'oyun', 'siralama'].includes(m.asama) || !Number.isFinite(m.simdi)) return;
+  if (m.asama === 'oyun' && !(Number.isInteger(m.seviye) && SEVIYELER[m.seviye] && Number.isInteger(m.tur) && m.tur > 0 &&
+      Number.isFinite(m.bitis) && Number.isFinite(m.sureMs) && m.sureMs > 0 && m.sureMs <= 600000)) return;
+  if (m.asama === 'siralama' && m.siralama != null && !Array.isArray(m.siralama)) return;
+  // oynanan turda saat farkı sabittir: sahte bir mesaj süreyi kaydıramaz
+  if (tur && m.asama === 'oyun' && tur.anahtar === turAnahtari(m) && Math.abs(Date.now() - m.simdi - saatFark) > 60000) return;
+  durum = m;
   const t = m.oyuncular && m.oyuncular[ben.id];
   $('#bToplam').textContent = t ? 'Toplam puanın: ' + t.toplam : '';
   if (m.asama === 'oyun') oyunAc(m);
   else if (m.asama === 'siralama') siralamaGoster(m);
-  else { if (!document.querySelector('#eBekle.acik')) ekran('eBekle'); $('#bYazi').textContent = 'Öğretmen seviyeyi başlatınca burada açılacak.'; }
+  else { clearInterval(sayac); if (!document.querySelector('#eBekle.acik')) ekran('eBekle'); $('#bYazi').textContent = 'Öğretmen seviyeyi başlatınca burada açılacak.'; }
 }
 
 /* ---------- oyun ---------- */
-function turAnahtari(m) { return 'ky-tur-' + ben.oda + '-' + m.tur; }
+function turAnahtari(m) { return 'ky-tur-' + ben.oda + '-' + m.tur + '-' + m.seviye + '-' + m.bitis; }
 function oyunAc(m) {
   const anahtar = turAnahtari(m);
   if (tur && tur.anahtar === anahtar) return;           // zaten oynuyor
   const sv = SEVIYELER[m.seviye];
   const kay = kayit.al(anahtar, null) || {dogru: {}, yanlisYer: {}, yanlis: 0, bitti: false, gonderildi: false};
+  saatFark = Date.now() - m.simdi;
   tur = {anahtar, m, sv, kay, aktif: null};
   if (kay.gonderildi) return sonucGoster();
   $('#oBaslik').textContent = 'Seviye ' + (m.seviye + 1) + ' · ' + sv.ad; $('#oKonu').textContent = sv.konu;
@@ -331,14 +340,14 @@ function sonucGoster() {
 }
 function siralamaGoster(m) {
   clearInterval(sayac);
-  const liste = m.siralama || [], ben_i = liste.findIndex(x => x.id === ben.id);
+  const liste = (m.siralama || []).filter(x => x && typeof x === 'object'), ben_i = liste.findIndex(x => x.id === ben.id);
   if (!document.querySelector('#eSonuc.acik')) {
     $('#sBaslik').textContent = 'Seviye ' + (m.seviye + 1) + ' sıralaması'; $('#sPuan').textContent = ben_i >= 0 ? liste[ben_i].turPuan : 0; $('#sDetay').innerHTML = '';
     ekran('eSonuc');
   }
   $('#sSira').innerHTML = '<label>Sıralama (toplam puan)</label>' + liste.slice(0, 5).map((x, i) =>
-    '<div class="sira' + (x.id === ben.id ? ' ben' : '') + '"><b>' + (i + 1) + '</b><span>' + esc(x.ad) + '</span><em>' + x.toplam + '</em></div>').join('') +
-    (ben_i >= 5 ? '<div class="sira ben"><b>' + (ben_i + 1) + '</b><span>' + esc(ben.ad) + '</span><em>' + liste[ben_i].toplam + '</em></div>' : '');
+    '<div class="sira' + (x.id === ben.id ? ' ben' : '') + '"><b>' + (i + 1) + '</b><span>' + esc(temizAd(x.ad)) + '</span><em>' + tamsayi(x.toplam, 0, 1e6) + '</em></div>').join('') +
+    (ben_i >= 5 ? '<div class="sira ben"><b>' + (ben_i + 1) + '</b><span>' + esc(ben.ad) + '</span><em>' + tamsayi(liste[ben_i].toplam, 0, 1e6) + '</em></div>' : '');
   $('#sAlt').textContent = ben_i >= 0 ? (liste.length + ' kişi arasında ' + (ben_i + 1) + '. sıradasın.') : '';
 }
 

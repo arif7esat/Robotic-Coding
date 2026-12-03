@@ -164,4 +164,9 @@ const kayit = {
   al: (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch (e) { return v; } },
   yaz: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
-const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/* Dışarıdan gelen mesajlar güvenilmez: sayıları sınırla, kimliği ve adı denetle */
+const tamsayi = (v, en, ek) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(ek, Math.max(en, n)) : en; };
+const gecerliId = id => typeof id === 'string' && /^[a-z0-9]{1,12}$/.test(id);
+// sadece harf, rakam, boşluk ve . ' - kalır (görünmez/ters yön karakterleri atılır), en fazla 16 karakter
+const temizAd = ad => Array.from(String(ad ?? '').normalize('NFC').replace(/[^\p{L}\p{N} .'-]/gu, '').replace(/\s+/g, ' ').trim()).slice(0, 16).join('').trim();
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
