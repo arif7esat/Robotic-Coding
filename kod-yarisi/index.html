@@ -70,6 +70,8 @@ input.kod{font:700 28px var(--mono);letter-spacing:8px;text-align:center}
 .parca{flex:1 1 auto;min-width:72px;height:52px;border-radius:10px;background:#fff;border:1px solid #cfccc3;border-left:5px solid var(--k,#888);
   box-shadow:0 3px 0 #c9c5bb;font:700 18px var(--mono);color:#1f2630;display:flex;align-items:center;justify-content:center;padding:0 10px}
 .parca:active{transform:translateY(2px);box-shadow:0 1px 0 #c9c5bb}
+.parca{touch-action:none}
+.slot.hedef{border:2px solid #ffd166;background:rgba(255,209,102,.35)}
 .parca[data-k=fn]{--k:var(--fn)}.parca[data-k=pin]{--k:var(--pin)}.parca[data-k=num]{--k:var(--num)}.parca[data-k=type]{--k:var(--type)}.parca[data-k=op]{--k:var(--op)}
 .parca.kullanildi{visibility:hidden}
 
@@ -197,11 +199,46 @@ function oyunAc(m) {
   liste = karistir(liste, m.tur * 7919 + ben.id.charCodeAt(0));
   $('#oTepsi').innerHTML = liste.map(([c, k], i) => '<button class="parca" data-k="' + k + '" data-c="' + esc(c) + '" data-i="' + i + '">' + esc(c) + '</button>').join('');
   document.querySelectorAll('.slot').forEach(s => s.onclick = () => slotaDokun(s));
-  document.querySelectorAll('.parca').forEach(p => p.onclick = () => parcaya(p));
+  document.querySelectorAll('.parca').forEach(p => { p.onclick = () => { if (!surukleBitti) parcaya(p); surukleBitti = false; }; surukleOlaylari(p); });
   // kayıttan geri yükle
   Object.keys(kay.dogru).forEach(id => yerlestirGoster(id, sv.bosluk[id].m, true));
   Object.entries(kay.yanlisYer).forEach(([id, c]) => yerlestirGoster(id, c, false));
   aktifSec(); ekran('eOyun'); sayacBaslat();
+}
+/* ---------- sürükle bırak (parmak + fare) ---------- */
+let surukle = null, surukleBitti = false;
+function surukleOlaylari(p) {
+  p.addEventListener('pointerdown', e => {
+    if (tur.kay.bitti || p.classList.contains('kullanildi')) return;
+    surukle = {p, id: e.pointerId, x0: e.clientX, y0: e.clientY, hayalet: null, hedef: null};
+    p.setPointerCapture(e.pointerId);
+  });
+  p.addEventListener('pointermove', e => {
+    const d = surukle; if (!d || d.p !== p || e.pointerId !== d.id) return;
+    if (!d.hayalet && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) {
+      const h = p.cloneNode(true), r = p.getBoundingClientRect();
+      h.style.cssText = 'position:fixed;left:0;top:0;z-index:50;pointer-events:none;width:' + r.width + 'px;height:' + r.height + 'px;box-shadow:0 14px 30px rgba(0,0,0,.3);opacity:.95';
+      document.body.appendChild(h); d.hayalet = h; d.dx = e.clientX - r.left; d.dy = e.clientY - r.top; p.style.opacity = '.3';
+    }
+    if (d.hayalet) {
+      d.hayalet.style.transform = 'translate(' + (e.clientX - d.dx) + 'px,' + (e.clientY - d.dy - 30) + 'px) scale(1.05)';
+      document.querySelectorAll('.slot.hedef').forEach(x => x.classList.remove('hedef'));
+      const alt = document.elementFromPoint(e.clientX, e.clientY - 30);
+      const s = alt && alt.closest('.slot');
+      d.hedef = s && !s.classList.contains('ok') && !s.classList.contains('bad') ? s : null;
+      if (d.hedef) d.hedef.classList.add('hedef');
+    }
+  });
+  const bitir = e => {
+    const d = surukle; if (!d || d.p !== p) return; surukle = null;
+    p.style.opacity = '';
+    document.querySelectorAll('.slot.hedef').forEach(x => x.classList.remove('hedef'));
+    if (!d.hayalet) return;                               // dokunma: onclick halleder
+    d.hayalet.remove(); surukleBitti = true; setTimeout(() => surukleBitti = false, 400);
+    if (d.hedef && e.type === 'pointerup') { aktifSec(d.hedef.dataset.id); parcaya(p); }
+  };
+  p.addEventListener('pointerup', bitir);
+  p.addEventListener('pointercancel', bitir);
 }
 function karistir(a, tohum) { let s = tohum % 2147483647 || 1; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
