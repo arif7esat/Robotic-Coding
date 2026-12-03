@@ -74,6 +74,28 @@ input.kod{font:700 28px var(--mono);letter-spacing:8px;text-align:center}
 .slot.hedef{border:2px solid #ffd166;background:rgba(255,209,102,.35)}
 .parca[data-k=fn]{--k:var(--fn)}.parca[data-k=pin]{--k:var(--pin)}.parca[data-k=num]{--k:var(--num)}.parca[data-k=type]{--k:var(--type)}.parca[data-k=op]{--k:var(--op)}
 .parca.kullanildi{visibility:hidden}
+.mesaj.soru{font-size:16px;font-weight:600}.mesaj.soru b{color:#2f6fd1}
+/* sırala / hata avı / ne olur */
+.tepsi.satirli{flex-direction:column;flex-wrap:nowrap;max-height:44vh;overflow-y:auto;gap:8px}
+.secenek{width:100%;min-height:50px;border-radius:10px;background:#fff;border:1px solid #cfccc3;box-shadow:0 3px 0 #c9c5bb;
+  padding:8px 14px;text-align:left;font-weight:700;font-size:16px;color:#1f2630;flex:none}
+.secenek:active{transform:translateY(2px);box-shadow:0 1px 0 #c9c5bb}
+.secenek.kod-cip{font:600 14.5px/1.4 var(--mono);background:var(--ed);color:#d4dbe3;border-color:#0e1114;box-shadow:0 3px 0 #0e1114;white-space:pre-wrap;word-break:break-word}
+.secenek.kullanildi{display:none}
+.secenek.elendi{opacity:.35;text-decoration:line-through;pointer-events:none}
+.secenek.dogru-cip{border:2px solid var(--ok);background:#e8f8ee;color:#14532d}
+.secenek.kod-cip.dogru-cip{background:#123d26;color:#c8f7da}
+.secenek.titre{animation:titre .4s;border-color:var(--bad)}
+@keyframes titre{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.ln.dokun{cursor:pointer}.ln.dokun:active{background:rgba(255,255,255,.08)}
+.ln.bulundu,.ln.vurgu,.ln.degisti{background:rgba(255,209,102,.18);box-shadow:inset 4px 0 #ffd166}
+.ln.silindi{background:rgba(214,52,44,.18);box-shadow:inset 4px 0 var(--bad)}.ln.silindi>span:last-child{text-decoration:line-through}
+.ln.yanlis-satir{animation:satirKirmizi .7s}
+@keyframes satirKirmizi{30%{background:rgba(214,52,44,.5)}}
+.ln.yeni{animation:satirYesil 1s}
+@keyframes satirYesil{0%,40%{background:rgba(31,157,85,.5)}}
+.ln.soluk{opacity:.3}
+.yer{display:inline-block;width:14em;max-width:70vw;height:1.6em;border:2px dashed #ffd166;border-radius:7px;vertical-align:middle;background:rgba(255,209,102,.12)}
 
 /* sonuç */
 .puan-buyuk{font:800 64px/1 var(--mono);margin:8px 0}
@@ -199,7 +221,13 @@ function oyunAc(m) {
   tur = {anahtar, m, sv, kay, aktif: null};
   if (kay.gonderildi) return sonucGoster();
   $('#oBaslik').textContent = 'Seviye ' + (m.seviye + 1) + ' · ' + sv.ad; $('#oKonu').textContent = sv.konu;
-  // kod
+  const tip = sv.tip || 'bosluk';
+  if (tip === 'sirala') siralaKur(); else if (tip === 'hata') hataKur(); else if (tip === 'tahmin') tahminKur(); else boslukKur(m, sv, kay);
+  ekran('eOyun'); sayacBaslat();
+}
+function boslukKur(m, sv, kay) {
+  $('#oTepsi').className = 'tepsi';
+  mesajYaz('', 'Nasıl oynanır?', 'Sarı boşluk seçili. Aşağıdan doğru parçaya dokun ya da parçayı boşluğa sürükle.');
   const satirlar = seviyeSatirlari(sv);
   $('#oKod').innerHTML = satirlar.map((p, i) => '<div class="ln"><span class="no">' + (i + 1) + '</span><span>' +
     p.map(x => typeof x === 'string' ? renk(x) : '<span class="slot" data-id="' + x.id + '"></span>').join('') + '</span></div>').join('');
@@ -212,7 +240,7 @@ function oyunAc(m) {
   // kayıttan geri yükle
   Object.keys(kay.dogru).forEach(id => yerlestirGoster(id, sv.bosluk[id].m, true));
   Object.entries(kay.yanlisYer).forEach(([id, c]) => yerlestirGoster(id, c, false));
-  aktifSec(); ekran('eOyun'); sayacBaslat();
+  aktifSec();
 }
 /* ---------- sürükle bırak (parmak + fare) ---------- */
 let surukle = null, surukleBitti = false;
@@ -299,14 +327,13 @@ function parcaya(p) {
     tur.kay.yanlis++; tur.kay.yanlisYer[id] = c; yerlestirGoster(id, c, false);
     mesajYaz('bad', 'İpucu', b.ipucu + ' Kırmızı parçaya dokunup geri al.'); titret([60, 40, 60]);
   }
-  kaydet(); ilerlemeGonder();
-  if (Object.keys(tur.kay.dogru).length === tur.sv.bosluk.length) return turBitir(true);
+  if (ilerle()) return;
   aktifSec();
 }
 function mesajYaz(tip, bas, metin) { const m = $('#oMesaj'); m.className = 'mesaj ' + tip; m.innerHTML = '<b>' + esc(bas) + '</b>' + esc(metin); }
 function titret(d) { try { navigator.vibrate && navigator.vibrate(d); } catch (e) {} }
 function kaydet() { kayit.yaz(tur.anahtar, tur.kay); }
-function ilerlemeGonder() { ag.gonder({t: 'ilerleme', id: ben.id, ad: ben.ad, tur: tur.m.tur, dogru: Object.keys(tur.kay.dogru).length, toplam: tur.sv.bosluk.length, yanlis: tur.kay.yanlis}); }
+function ilerlemeGonder() { ag.gonder({t: 'ilerleme', id: ben.id, ad: ben.ad, tur: tur.m.tur, dogru: Object.keys(tur.kay.dogru).length, toplam: adimSayisi(tur.sv), yanlis: tur.kay.yanlis}); }
 
 function kalanMs() { return tur.m.bitis + saatFark - Date.now(); }
 function sayacBaslat() {
@@ -322,7 +349,7 @@ function sayacBaslat() {
 }
 function turBitir(tamam) {
   clearInterval(sayac);
-  const k = tur.kay, dogru = Object.keys(k.dogru).length, toplam = tur.sv.bosluk.length;
+  const k = tur.kay, dogru = Object.keys(k.dogru).length, toplam = adimSayisi(tur.sv);
   k.bitti = true; k.tamam = tamam; k.kalanMs = Math.max(0, kalanMs());
   k.puan = puanHesapla({bitti: tamam, dogru, toplam, yanlis: k.yanlis, kalanMs: k.kalanMs, sureMs: tur.m.sureMs});
   k.gonderildi = true; kaydet();
@@ -330,7 +357,7 @@ function turBitir(tamam) {
   setTimeout(sonucGoster, tamam ? 900 : 0);
 }
 function sonucGoster() {
-  const k = tur.kay, toplam = tur.sv.bosluk.length;
+  const k = tur.kay, toplam = adimSayisi(tur.sv);
   $('#sBaslik').textContent = (k.tamam ? 'Tamamladın · ' : 'Süre doldu · ') + 'Seviye ' + (tur.m.seviye + 1) + ' · ' + tur.sv.ad;
   $('#sPuan').textContent = k.puan;
   $('#sDetay').innerHTML = '<span>Doğru</span><span>' + Object.keys(k.dogru).length + ' / ' + toplam + '</span><span>Yanlış deneme</span><span>' + k.yanlis + '</span>' +
@@ -342,13 +369,165 @@ function siralamaGoster(m) {
   clearInterval(sayac);
   const liste = (m.siralama || []).filter(x => x && typeof x === 'object'), ben_i = liste.findIndex(x => x.id === ben.id);
   if (!document.querySelector('#eSonuc.acik')) {
-    $('#sBaslik').textContent = 'Seviye ' + (m.seviye + 1) + ' sıralaması'; $('#sPuan').textContent = ben_i >= 0 ? liste[ben_i].turPuan : 0; $('#sDetay').innerHTML = '';
+    $('#sBaslik').textContent = 'Seviye ' + (m.seviye + 1) + ' sıralaması'; const kendi = tur && tur.m.tur === m.tur && tur.kay.gonderildi ? tur.kay.puan : null; $('#sPuan').textContent = kendi != null ? kendi : (ben_i >= 0 ? tamsayi(liste[ben_i].turPuan, 0, 1000) : 0); $('#sDetay').innerHTML = '';
     ekran('eSonuc');
   }
   $('#sSira').innerHTML = '<label>Sıralama (toplam puan)</label>' + liste.slice(0, 5).map((x, i) =>
     '<div class="sira' + (x.id === ben.id ? ' ben' : '') + '"><b>' + (i + 1) + '</b><span>' + esc(temizAd(x.ad)) + '</span><em>' + tamsayi(x.toplam, 0, 1e6) + '</em></div>').join('') +
     (ben_i >= 5 ? '<div class="sira ben"><b>' + (ben_i + 1) + '</b><span>' + esc(ben.ad) + '</span><em>' + tamsayi(liste[ben_i].toplam, 0, 1e6) + '</em></div>' : '');
   $('#sAlt').textContent = ben_i >= 0 ? (liste.length + ' kişi arasında ' + (ben_i + 1) + '. sıradasın.') : '';
+}
+
+/* ================= ortak yardımcılar (tüm türler) ================= */
+function satirHtml(no, icerik, cls, ek) { return '<div class="ln' + (cls ? ' ' + cls : '') + '"' + (ek || '') + '><span class="no">' + no + '</span><span>' + icerik + '</span></div>'; }
+function adimTamam() { return Object.keys(tur.kay.dogru).length; }
+function ilerle() {                                   // doğru adımdan sonra: kaydet, bildir, bitti mi?
+  kaydet(); ilerlemeGonder();
+  if (adimTamam() >= adimSayisi(tur.sv)) { turBitir(true); return true; }
+  return false;
+}
+function yanlisSay() { tur.kay.yanlis++; kaydet(); ilerlemeGonder(); titret([60, 40, 60]); }
+function tohum(ek) { return tur.m.tur * 7919 + ben.id.charCodeAt(0) + (ek || 0) * 104729; }
+/* Bir satırın kod kısmını değiştirip yorumunu yerinde bırakır */
+function satirDegis(asil, yeni) {
+  const i = asil.indexOf('//');
+  if (i < 0) return yeni;
+  return (yeni.length < i ? yeni.padEnd(i) : yeni + '   ') + asil.slice(i);
+}
+
+/* ================= SATIRLARI SIRALA ================= */
+function siralaKur() {
+  const kay = tur.kay; kay.dizi = kay.dizi || []; kay.kul = kay.kul || [];
+  tur.cipler = karistir(siraSatirlari(tur.sv), tohum());
+  const t = $('#oTepsi'); t.className = 'tepsi satirli';
+  t.innerHTML = tur.cipler.map((s, i) => '<button class="secenek kod-cip' + (kay.kul.includes(i) ? ' kullanildi' : '') + '" data-i="' + i + '">' +
+    renk(kodKismi(KOD.satirlar[s]).trim()) + '</button>').join('');
+  t.querySelectorAll('.secenek').forEach(b => b.onclick = () => siraSec(+b.dataset.i, b));
+  mesajYaz('', 'Nasıl oynanır?', 'Kodu yukarıdan aşağı kur: sıradaki satıra dokun. Sarı çerçeve, satırın geleceği yer.');
+  siralaCiz();
+}
+function siraBekleyen() {                             // şu an kabul edilen satırlar
+  const kalan = siraSatirlari(tur.sv).filter(s => !tur.kay.dizi.includes(s));
+  if (!kalan.length) return [];
+  const grup = (tur.sv.serbest || []).find(g => g.includes(kalan[0]));
+  return grup ? kalan.filter(s => grup.includes(s)) : [kalan[0]];
+}
+function siralaCiz(yeniSatir) {
+  const [bas, son] = tur.sv.aralik, rows = [];
+  let no = 0;
+  for (let i = 0; i < bas; i++) rows.push(satirHtml(++no, renk(KOD.satirlar[i]), 'soluk'));
+  tur.kay.dizi.forEach((s, j) => {
+    if (j > 0 && (s === 5 || s === 10)) rows.push(satirHtml(++no, ''));   // setup/loop öncesi boş satır
+    rows.push(satirHtml(++no, renk(KOD.satirlar[s]), s === yeniSatir ? 'yeni' : ''));
+  });
+  if (siraBekleyen().length) rows.push(satirHtml(++no, '<span class="yer"></span>', 'hedef-satir'));
+  for (let i = son + 1; i < KOD.satirlar.length; i++) rows.push(satirHtml(++no, renk(KOD.satirlar[i]), 'soluk'));
+  $('#oKod').innerHTML = rows.join('');
+  const h = document.querySelector('.hedef-satir'); if (h) h.scrollIntoView({block: 'center', behavior: 'smooth'});
+}
+function siraSec(i, b) {
+  const kay = tur.kay;
+  if (kay.bitti || kay.kul.includes(i)) return;
+  const bekleyen = siraBekleyen(), c = tur.cipler[i], metin = s => kodKismi(KOD.satirlar[s]).trim();
+  // aynı yazılan satırlar (ör. iki tane "}") birbirinin yerine geçebilir
+  const yer = bekleyen.includes(c) ? c : bekleyen.find(s => metin(s) === metin(c));
+  if (yer == null) {
+    yanlisSay(); b.classList.remove('titre'); void b.offsetWidth; b.classList.add('titre');
+    mesajYaz('bad', 'İpucu', (tur.sv.ipucu || {})[bekleyen[0]] || 'Sıradaki satır bu değil.');
+    return;
+  }
+  kay.dizi.push(yer); kay.kul.push(i); kay.dogru[kay.dizi.length - 1] = true;
+  b.classList.add('kullanildi'); titret(30);
+  mesajYaz('ok', 'Doğru · ' + kay.dizi.length + ' / ' + adimSayisi(tur.sv), 'Devam: sıradaki satır hangisi?');
+  siralaCiz(yer);
+  ilerle();
+}
+
+/* ================= HATA AVI ================= */
+function hataKur() { $('#oTepsi').className = 'tepsi satirli'; hataSoru(); }
+function hataSoru() {
+  const kay = tur.kay, q = adimTamam(), so = tur.sv.sorular[q];
+  tur.kilit = false; if (!so) return;
+  $('#oKonu').textContent = 'Hata ' + (q + 1) + ' / ' + tur.sv.sorular.length + ' · ' + tur.sv.konu;
+  $('#oKod').innerHTML = KOD.satirlar.map((t, i) => {
+    const metin = i === so.s ? satirDegis(t, so.bozuk) : t;
+    return satirHtml(i + 1, renk(metin), (t.trim() ? 'dokun' : '') + (kay.bulundu && i === so.s ? ' bulundu' : ''), ' data-s="' + i + '"');
+  }).join('');
+  document.querySelectorAll('#oKod .ln.dokun').forEach(r => r.onclick = () => hataSatir(+r.dataset.s, r));
+  if (kay.bulundu) { hataSecenekler(); mesajYaz('ok', 'Hatalı satırı buldun', 'Şimdi aşağıdan doğrusunu seç.'); }
+  else { $('#oTepsi').innerHTML = ''; mesajYaz('soru', 'Belirti', so.belirti + ' Hatalı satıra dokun.'); }
+  window.scrollTo(0, 0);
+}
+function hataSatir(i, r) {
+  const kay = tur.kay, so = tur.sv.sorular[adimTamam()];
+  if (kay.bitti || tur.kilit || kay.bulundu || !so) return;
+  if (i === so.s) {
+    kay.bulundu = true; kaydet(); r.classList.add('bulundu'); titret(30);
+    mesajYaz('ok', 'Buldun! Satır ' + (i + 1), 'Şimdi aşağıdan doğrusunu seç.');
+    hataSecenekler();
+  } else {
+    yanlisSay(); r.classList.remove('yanlis-satir'); void r.offsetWidth; r.classList.add('yanlis-satir');
+    mesajYaz('bad', 'Bu satır doğru · İpucu', so.ipucu);
+  }
+}
+function hataSecenekler() {
+  const kay = tur.kay, q = adimTamam(), so = tur.sv.sorular[q];
+  const elendi = (kay.elendi = kay.elendi || {})[q] || [];
+  const ops = karistir([so.dogru].concat(so.secenek), tohum(q + 1));
+  const t = $('#oTepsi');
+  t.innerHTML = ops.map(o => '<button class="secenek kod-cip' + (elendi.includes(o) ? ' elendi' : '') + '" data-o="' + esc(o) + '">' + renk(o) + '</button>').join('');
+  t.querySelectorAll('.secenek').forEach(b => b.onclick = () => hataDuzelt(b));
+}
+function hataDuzelt(b) {
+  const kay = tur.kay, q = adimTamam(), so = tur.sv.sorular[q], o = b.dataset.o;
+  if (kay.bitti || tur.kilit || !so || b.classList.contains('elendi')) return;
+  if (o === so.dogru) {
+    kay.dogru[q] = true; kay.bulundu = false; tur.kilit = true;
+    b.classList.add('dogru-cip'); titret(30);
+    const r = document.querySelector('#oKod .ln[data-s="' + so.s + '"]');
+    if (r) { r.classList.remove('bulundu'); r.classList.add('yeni'); r.lastChild.innerHTML = renk(KOD.satirlar[so.s]); }
+    mesajYaz('ok', 'Düzelttin!', so.neden);
+    if (!ilerle()) setTimeout(() => { if (tur && tur.kay === kay) hataSoru(); }, 2200);
+  } else {
+    yanlisSay(); ((kay.elendi = kay.elendi || {})[q] = kay.elendi[q] || []).push(o); kaydet();
+    b.classList.add('elendi');
+    mesajYaz('bad', 'Bu da hatalı', 'Belirtiyi tekrar oku: ' + so.belirti);
+  }
+}
+
+/* ================= NE OLUR? ================= */
+function tahminKur() { $('#oTepsi').className = 'tepsi satirli'; tahminSoru(); }
+function tahminSoru() {
+  const kay = tur.kay, q = adimTamam(), so = tur.sv.sorular[q];
+  tur.kilit = false; if (!so) return;
+  $('#oKonu').textContent = 'Soru ' + (q + 1) + ' / ' + tur.sv.sorular.length + ' · ' + tur.sv.konu;
+  const d = so.degis, vurgu = so.vurgu || [];
+  $('#oKod').innerHTML = KOD.satirlar.map((t, i) => {
+    if (d && d.s === i) return d.sil ? satirHtml(i + 1, renk(kodKismi(t)) + '<span class="c-com">   // SİLİNDİ</span>', 'silindi')
+                                     : satirHtml(i + 1, renk(d.yeni) + '<span class="c-com">   // DEĞİŞTİ</span>', 'degisti');
+    return satirHtml(i + 1, renk(t), vurgu.includes(i) ? 'vurgu' : '');
+  }).join('');
+  const ilk = document.querySelector('#oKod .degisti, #oKod .silindi, #oKod .vurgu');
+  if (ilk) setTimeout(() => ilk.scrollIntoView({block: 'center', behavior: 'smooth'}), 50);
+  const elendi = (kay.elendi = kay.elendi || {})[q] || [];
+  const ops = karistir(so.secenek.slice(), tohum(q + 1));
+  const t = $('#oTepsi');
+  t.innerHTML = ops.map(o => '<button class="secenek' + (elendi.includes(o) ? ' elendi' : '') + '" data-o="' + esc(o) + '">' + esc(o) + '</button>').join('');
+  t.querySelectorAll('.secenek').forEach(b => b.onclick = () => tahminSec(b));
+  mesajYaz('soru', 'Soru ' + (q + 1) + ' / ' + tur.sv.sorular.length, so.soru);
+}
+function tahminSec(b) {
+  const kay = tur.kay, q = adimTamam(), so = tur.sv.sorular[q], o = b.dataset.o;
+  if (kay.bitti || tur.kilit || !so || b.classList.contains('elendi')) return;
+  if (o === so.secenek[0]) {
+    kay.dogru[q] = true; tur.kilit = true; b.classList.add('dogru-cip'); titret(30);
+    mesajYaz('ok', 'Doğru!', so.neden);
+    if (!ilerle()) setTimeout(() => { if (tur && tur.kay === kay) tahminSoru(); }, 2600);
+  } else {
+    yanlisSay(); ((kay.elendi = kay.elendi || {})[q] = kay.elendi[q] || []).push(o); kaydet();
+    b.classList.add('elendi');
+    mesajYaz('bad', 'İpucu', so.ipucu);
+  }
 }
 
 /* ---------- başlangıç ---------- */

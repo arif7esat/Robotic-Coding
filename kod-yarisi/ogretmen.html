@@ -31,9 +31,11 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 /* sağ */
 .sag{display:flex;flex-direction:column;padding:22px 26px;overflow:auto}
 h2{margin:0 0 4px;font-size:24px}.alt{color:var(--muted);margin-bottom:16px}
-.seviyeler{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-.sv{border:2px solid var(--line);background:#fff;border-radius:14px;padding:14px;text-align:left;min-height:118px}
-.sv b{display:block;font-size:13px;color:var(--muted);letter-spacing:.8px}.sv strong{display:block;font-size:20px;margin:2px 0 4px}
+.seviyeler{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.grup{grid-column:1/-1;font-size:13px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin:8px 0 -2px}
+.grup:first-child{margin-top:0}
+.sv{border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px;text-align:left;min-height:96px}
+.sv b{display:block;font-size:12px;color:var(--muted);letter-spacing:.8px}.sv strong{display:block;font-size:18px;margin:2px 0 4px}
 .sv span{font-size:13px;color:var(--muted)}
 .sv.secili{border-color:#1d232b;box-shadow:0 0 0 3px rgba(29,35,43,.12)}
 .sv.oynandi{background:#f1fbf5}
@@ -83,7 +85,7 @@ select{height:54px;border:1px solid var(--line);border-radius:12px;background:#f
       <h2>Seviye seç</h2><div class="alt">Kod: <b>Isik_Anahtari_S01.ino</b> · Öğrenciler sadece seçtiğin seviyeyi çözer.</div>
       <div class="seviyeler" id="seviyeler"></div>
       <div class="ayarlar">
-        <select id="sure"><option value="60">60 saniye</option><option value="90" selected>90 saniye</option><option value="120">120 saniye</option><option value="180">180 saniye</option></select>
+        <select id="sure"><option value="60">60 saniye</option><option value="90" selected>90 saniye</option><option value="120">120 saniye</option><option value="150">150 saniye</option><option value="180">180 saniye</option></select>
         <button class="buyuk yesil" id="baslat">Seviyeyi başlat</button>
         <button class="buyuk gri" id="genelSira">Genel sıralama</button>
       </div>
@@ -164,7 +166,7 @@ function mesaj(m) {
   const yeni = !Object.prototype.hasOwnProperty.call(D.oyuncular, m.id);
   if (yeni && (ad.length < 2 || Object.keys(D.oyuncular).length >= EN_FAZLA_OYUNCU)) return;
   const o = oyuncu(m.id, ad);
-  const toplam = SEVIYELER[D.seviye].bosluk.length;
+  const toplam = adimSayisi(SEVIYELER[D.seviye]);
   if (m.t === 'katil' || yeni) { kaydetSonra(); yayinlaSonra(); }
   if (m.t === 'ilerleme' && m.tur === D.tur) {
     const t = o.turlar[D.tur] || {};
@@ -226,15 +228,15 @@ function ciz() {
   $('#vOyun').classList.toggle('gizli', D.asama !== 'oyun');
   $('#vSira').classList.toggle('gizli', D.asama !== 'siralama');
   if (D.asama === 'bekle') {
-    $('#seviyeler').innerHTML = SEVIYELER.map((s, i) => '<button class="sv' + (i === secilen ? ' secili' : '') + (D.oynanan.includes(i) ? ' oynandi' : '') + '" data-i="' + i + '"><b>SEVİYE ' + (i + 1) + '</b><strong>' + esc(s.ad) + '</strong><span>' + esc(s.konu) + '</span></button>').join('');
-    document.querySelectorAll('.sv').forEach(b => b.onclick = () => { secilen = +b.dataset.i; ciz(); });
+    $('#seviyeler').innerHTML = SEVIYELER.map((s, i) => (i === 0 || SEVIYELER[i - 1].tip !== s.tip ? '<div class="grup">' + esc(TIP_AD[s.tip]) + '</div>' : '') + '<button class="sv' + (i === secilen ? ' secili' : '') + (D.oynanan.includes(i) ? ' oynandi' : '') + '" data-i="' + i + '"><b>SEVİYE ' + (i + 1) + '</b><strong>' + esc(s.ad) + '</strong><span>' + esc(s.konu) + '</span></button>').join('');
+    document.querySelectorAll('.sv').forEach(b => b.onclick = () => { secilen = +b.dataset.i; $('#sure').value = String(SEVIYELER[secilen].sure || 90); ciz(); });
   }
   if (D.asama === 'oyun') {
     const sv = SEVIYELER[D.seviye];
-    $('#oBaslik').textContent = 'Seviye ' + (D.seviye + 1) + ' · ' + sv.ad; $('#oAlt').textContent = sv.konu;
+    $('#oBaslik').textContent = 'Seviye ' + (D.seviye + 1) + ' · ' + TIP_AD[sv.tip] + ' · ' + sv.ad; $('#oAlt').textContent = sv.konu;
     const akt = aktifOyuncular(), biten = akt.filter(o => (o.turlar[D.tur] || {}).bitti).length;
     $('#oAlt').textContent = sv.konu + ' · ' + biten + ' / ' + akt.length + ' kişi bitirdi';
-    $('#ilerleme').innerHTML = akt.sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(o => { const t = o.turlar[D.tur] || {}, top = t.toplam || sv.bosluk.length;
+    $('#ilerleme').innerHTML = akt.sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(o => { const t = o.turlar[D.tur] || {}, top = t.toplam || adimSayisi(sv);
       return '<div class="ilr' + (t.bitti ? ' bitti' : '') + '"><b>' + esc(o.ad) + '<em>' + (t.bitti ? t.puan + ' p' : (t.dogru || 0) + '/' + top) + '</em></b><div class="bar"><i style="width:' + (100 * (t.dogru || 0) / top) + '%"></i></div></div>'; }).join('');
     sayacCiz();
   }
