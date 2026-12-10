@@ -285,14 +285,305 @@ const SEVIYELER = [
   }
 ];
 
+/* ---------------- Kod: Adim2_Kod_B01.ino (açıklama bloğu hariç) ---------------- */
+const KOD_B01 = {
+  ad: '3 Buton, 3 LED',
+  dosya: 'Adim2_Kod_B01.ino',
+  satirlar: [
+    'const int LED_YESIL   = 8;    // 1. LED: lamba anahtari (ac / kapa)',
+    'const int LED_SARI    = 9;    // 2. LED: buzdolabi isigi (ters mantik)',
+    'const int LED_KIRMIZI = 10;   // 3. LED: kapi zili (basili tutunca yanik)',
+    '',
+    'const int BTN_YESIL   = 2;    // 1. buton (INPUT_PULLUP: basinca LOW)',
+    'const int BTN_SARI    = 3;    // 2. buton',
+    'const int BTN_KIRMIZI = 4;    // 3. buton',
+    '',
+    'bool yesilAcik = false;       // yesil LED su an yanik mi?',
+    'int  onceki    = HIGH;        // 1. butonun bir onceki durumu',
+    '',
+    'void setup() {',
+    '  pinMode(LED_YESIL, OUTPUT);',
+    '  pinMode(LED_SARI, OUTPUT);',
+    '  pinMode(LED_KIRMIZI, OUTPUT);',
+    '',
+    '  pinMode(BTN_YESIL, INPUT_PULLUP);',
+    '  pinMode(BTN_SARI, INPUT_PULLUP);',
+    '  pinMode(BTN_KIRMIZI, INPUT_PULLUP);',
+    '}',
+    '',
+    'void loop() {',
+    '  int simdi = digitalRead(BTN_YESIL);',
+    '  if (onceki == HIGH && simdi == LOW) {',
+    '    yesilAcik = !yesilAcik;',
+    '  }',
+    '  onceki = simdi;',
+    '  digitalWrite(LED_YESIL, yesilAcik);',
+    '',
+    '  if (digitalRead(BTN_SARI) == HIGH) {',
+    '    digitalWrite(LED_SARI, HIGH);',
+    '  } else {',
+    '    digitalWrite(LED_SARI, LOW);',
+    '  }',
+    '',
+    '  if (digitalRead(BTN_KIRMIZI) == LOW) {',
+    '    digitalWrite(LED_KIRMIZI, HIGH);',
+    '  } else {',
+    '    digitalWrite(LED_KIRMIZI, LOW);',
+    '  }',
+    '',
+    '  delay(30);',
+    '}'
+  ]
+};
+
+const SEVIYELER_B01 = [
+  /* ---------- BOŞLUK DOLDUR ---------- */
+  {
+    tip: 'bosluk', sure: 90, ad: 'İskelet', konu: 'Programın yapısı: setup, loop, { } ;',
+    bosluk: [
+      {s: 11, m: 'void', k: 'type', ipucu: 'setup geriye bir sonuç döndürmez. "Boş" anlamına gelen kelime.', neden: 'void = boş. setup iş yapar ama geriye değer vermez.'},
+      {s: 11, m: 'setup', k: 'fn', ipucu: 'Kart açılınca sadece BİR KEZ çalışan hazırlık fonksiyonu.', neden: 'Pin ayarları açılışta bir kez setup içinde yapılır.'},
+      {s: 11, m: '{', k: 'op', ipucu: 'Fonksiyonun gövdesi başlıyor. Hangi parantez açılır?', neden: 'Süslü parantez fonksiyon bloğunu başlatır.'},
+      {s: 19, m: '}', k: 'op', ipucu: 'setup burada bitiyor. Açılan parantez kapanmalı.', neden: 'Açılan her süslü parantez kapanır.'},
+      {s: 21, m: 'loop', k: 'fn', ipucu: 'Sonsuza kadar tekrar eden fonksiyonun adı.', neden: 'loop sürekli tekrar eder: butonları durmadan okur.'},
+      {s: 41, m: ';', k: 'op', ipucu: 'Her komut bir işaretle biter, Türkçedeki nokta gibi.', neden: 'Noktalı virgül komutun bittiğini söyler.'}
+    ],
+    yanlis: [[':', 'op'], ['[', 'op'], ['main', 'fn'], ['start', 'fn']]
+  },
+  {
+    tip: 'bosluk', sure: 90, ad: 'Pinler ve Sabitler', konu: 'const, int, bool, pin numaraları',
+    bosluk: [
+      {s: 0, m: 'const', k: 'type', ipucu: 'LED pini program boyunca değişmez. "Sabit" anlamına gelen kelime.', neden: 'const = sabit. Pin numarası yanlışlıkla değişmez.'},
+      {s: 1, m: 'int', k: 'type', ipucu: 'Pin numarası bir tam sayıdır. Tam sayı kutusunun türü.', neden: 'int = tam sayı kutusu.'},
+      {s: 2, m: '10', k: 'num', ipucu: 'Yeşil 8, Sarı 9. Kırmızı LED hangi pinde?', neden: '3 LED yan yana: 8, 9, 10.'},
+      {s: 4, m: '2', k: 'num', ipucu: '1. buton hangi dijital pinde? (Butonlar 2, 3, 4)', neden: '1. buton (Yeşil) 2 numaralı pinde.'},
+      {s: 8, m: 'bool', k: 'type', ipucu: 'Sadece true (yanık) ya da false (sönük) tutan kutunun türü.', neden: 'bool mantıksal kutudur: sadece doğru/yanlış tutar.'}
+    ],
+    yanlis: [['void', 'type'], ['A0', 'pin'], ['==', 'op'], ['true', 'num']]
+  },
+  {
+    tip: 'bosluk', sure: 90, ad: 'setup ve INPUT_PULLUP', konu: 'pinMode, OUTPUT, INPUT_PULLUP',
+    bosluk: [
+      {s: 12, m: 'pinMode', k: 'fn', ipucu: 'Bir pinin giriş mi çıkış mı olduğunu ayarlayan komut.', neden: 'pinMode(pin, mod) pinin görevini belirler.'},
+      {s: 12, m: 'OUTPUT', k: 'pin', ipucu: 'LED dışarıya akım verir: giriş mi, ÇIKIŞ mı?', neden: 'LED\'ler OUTPUT (çıkış) olarak ayarlanır.'},
+      {s: 16, m: 'INPUT_PULLUP', k: 'pin', ipucu: 'Dirençsiz buton için dahili yukarı-çekme direncini açan mod.', neden: 'INPUT_PULLUP pini boşta HIGH, basılınca LOW yapar.'},
+      {s: 17, m: 'BTN_SARI', k: 'pin', ipucu: '2. butonun adı. En üstte ona isim vermiştik.', neden: 'Pinin adını yazmak kodu okunur yapar.'},
+      {s: 18, m: 'INPUT_PULLUP', k: 'pin', ipucu: '3. buton da dirençsiz bağlı. Hangi mod gerekli?', neden: 'Üç buton da INPUT_PULLUP ile çalışır.'}
+    ],
+    yanlis: [['INPUT', 'pin'], ['HIGH', 'num'], ['digitalWrite', 'fn'], ['LED_SARI', 'pin']]
+  },
+  {
+    tip: 'bosluk', sure: 90, ad: 'Buzdolabı ve Kapı Zili', konu: 'digitalRead, digitalWrite, HIGH / LOW',
+    bosluk: [
+      {s: 29, m: 'digitalRead', k: 'fn', ipucu: 'Butonun basılı olup olmadığını OKUYAN komut.', neden: 'digitalRead pinden HIGH ya da LOW okur.'},
+      {s: 29, m: 'HIGH', k: 'num', ipucu: 'Sarı LED buzdolabı ışığı gibi: buton SERBESTKEN yanar. Serbestken pin ne olur?', neden: 'INPUT_PULLUP\'ta buton serbestken HIGH okunur.'},
+      {s: 30, m: 'digitalWrite', k: 'fn', ipucu: 'LED\'i yakmak için pine 5 V YAZAN komut.', neden: 'digitalWrite(pin, HIGH) LED\'i yakar.'},
+      {s: 31, m: 'else', k: 'fn', ipucu: '"Değilse": butona basıldıysa Sarı LED sönsün.', neden: 'else = değilse.'},
+      {s: 35, m: 'LOW', k: 'num', ipucu: 'Kırmızı LED kapı zili: butona BASILINCA yanar. Basılınca pin ne olur?', neden: 'Basılınca buton pini GND\'ye bağlar, yani LOW olur.'}
+    ],
+    yanlis: [['analogRead', 'fn'], ['OUTPUT', 'pin'], ['=', 'op'], ['while', 'fn']]
+  },
+  {
+    tip: 'bosluk', sure: 120, ad: 'Lamba Anahtarı', konu: 'Kenar yakalama: &&, !, onceki, simdi',
+    bosluk: [
+      {s: 8, m: 'false', k: 'num', ipucu: 'Kart açılınca Yeşil LED sönük başlar: true mu, false mu?', neden: 'false = sönük.'},
+      {s: 23, m: '&&', k: 'op', ipucu: 'Önce serbestti VE şimdi basıldı. "VE" anlamına gelen işaret.', neden: '&& iki koşulun aynı anda doğru olmasını ister.'},
+      {s: 24, m: '!', k: 'op', ipucu: 'true ise false, false ise true yapan "DEĞİL" işareti.', neden: '! tersine çevirir: lamba açıksa kapatır, kapalıysa açar.'},
+      {s: 26, m: 'simdi', k: 'num', ipucu: 'Bir sonraki tur için şimdiki durumu "onceki" kutusuna kaydet.', neden: 'onceki = simdi olmazsa basma anı tekrar yakalanamaz.'},
+      {s: 27, m: 'yesilAcik', k: 'num', ipucu: 'Yeşil LED\'in yanık mı sönük mü olduğunu tutan kutu.', neden: 'Arduino\'da true = HIGH, false = LOW olduğu için doğrudan yazılır.'}
+    ],
+    yanlis: [['||', 'op'], ['true', 'num'], ['=', 'op'], ['onceki', 'num']]
+  },
+  {
+    tip: 'bosluk', sure: 150, ad: 'Usta', konu: 'Hepsi bir arada: 10 boşluk',
+    bosluk: [
+      {s: 8, m: 'bool', k: 'type', ipucu: 'Yanık / sönük tutan tür.', neden: 'bool = mantıksal değişken.'},
+      {s: 12, m: 'OUTPUT', k: 'pin', ipucu: 'LED pini giriş mi çıkış mı?', neden: 'LED çıkış (OUTPUT) pinidir.'},
+      {s: 16, m: 'INPUT_PULLUP', k: 'pin', ipucu: 'Dirençsiz buton için dahili dirençli giriş modu.', neden: 'INPUT_PULLUP serbestken HIGH, basınca LOW verir.'},
+      {s: 22, m: 'digitalRead', k: 'fn', ipucu: '1. butonun şu anki durumunu oku.', neden: 'digitalRead HIGH veya LOW döndürür.'},
+      {s: 23, m: '&&', k: 'op', ipucu: 'İki koşul birlikte doğru olmalı: VE işareti.', neden: 'onceki == HIGH && simdi == LOW sadece basma anını yakalar.'},
+      {s: 24, m: '!', k: 'op', ipucu: 'Durumu tersine çeviren işaret.', neden: '!yesilAcik durumu her basışta tersler.'},
+      {s: 29, m: 'HIGH', k: 'num', ipucu: 'Sarı LED buton serbestken yanar.', neden: 'Serbest buton = HIGH.'},
+      {s: 35, m: 'LOW', k: 'num', ipucu: 'Kırmızı LED butona basılınca yanar.', neden: 'Basılı buton = LOW.'},
+      {s: 36, m: 'digitalWrite', k: 'fn', ipucu: 'Kırmızı LED\'i yakan komut.', neden: 'digitalWrite pine HIGH/LOW yazar.'},
+      {s: 41, m: '30', k: 'num', ipucu: 'Buton sıçramasını temizleyen kısa bekleme (ms).', neden: 'delay(30) = 30 ms debounce beklemesi.'}
+    ],
+    yanlis: [['INPUT', 'pin'], ['||', 'op'], ['analogRead', 'fn'], ['=', 'op']]
+  },
+
+  /* ---------- SATIRLARI SIRALA ---------- */
+  {
+    tip: 'sirala', sure: 90, ad: 'setup\'ı kur', konu: '3 LED çıkış, 3 buton INPUT_PULLUP',
+    aralik: [11, 19], serbest: [[12, 13, 14, 16, 17, 18]],
+    ipucu: {
+      11: 'Önce fonksiyon başlığı gelir: void setup() {',
+      12: 'Pin modlarını ayarla (LED\'ler OUTPUT, butonlar INPUT_PULLUP; sırası fark etmez).',
+      13: 'Pin modlarını ayarla (LED\'ler OUTPUT, butonlar INPUT_PULLUP; sırası fark etmez).',
+      14: 'Pin modlarını ayarla (LED\'ler OUTPUT, butonlar INPUT_PULLUP; sırası fark etmez).',
+      16: 'Pin modlarını ayarla (LED\'ler OUTPUT, butonlar INPUT_PULLUP; sırası fark etmez).',
+      17: 'Pin modlarını ayarla (LED\'ler OUTPUT, butonlar INPUT_PULLUP; sırası fark etmez).',
+      18: 'Pin modlarını ayarla (LED\'ler OUTPUT, butonlar INPUT_PULLUP; sırası fark etmez).',
+      19: 'Tüm pinler ayarlandı: setup parantezini kapat.'
+    }
+  },
+  {
+    tip: 'sirala', sure: 120, ad: 'Buzdolabı ve Kapı Zili', konu: 'Önce Sarı (buzdolabı), sonra Kırmızı (kapı zili)',
+    aralik: [29, 39],
+    ipucu: {
+      29: 'Önce Sarı LED (buzdolabı): buton HIGH ise...',
+      30: 'Buton serbestken (HIGH) Sarı LED yanar.',
+      31: 'if kısmı bitti: parantezi kapatıp else aç.',
+      32: 'Değilse (basıldıysa) Sarı LED söner.',
+      33: 'Sarı LED bloğunu kapat: }',
+      35: 'Şimdi Kırmızı LED (kapı zili): buton LOW ise...',
+      36: 'Buton basılıyken (LOW) Kırmızı LED yanar.',
+      37: 'if kısmı bitti: parantezi kapatıp else aç.',
+      38: 'Değilse (serbestse) Kırmızı LED söner.',
+      39: 'Kırmızı LED bloğunu kapat: }'
+    }
+  },
+  {
+    tip: 'sirala', sure: 120, ad: 'Lamba anahtarı', konu: 'Oku → basma anını yakala → tersle → yaz',
+    aralik: [21, 27], serbest: [[26, 27]],
+    ipucu: {
+      21: 'Önce fonksiyon başlığı: void loop() {',
+      22: 'Önce 1. butonun şu anki durumunu oku (simdi).',
+      23: 'Basma anını yakala: önce HIGH VE şimdi LOW mu?',
+      24: 'Basıldıysa yesilAcik durumunu tersine çevir (!).',
+      25: 'if bloğunu kapat: }',
+      26: 'Şimdiki durumu onceki\'ye kaydet ve Yeşil LED\'e yaz.',
+      27: 'Şimdiki durumu onceki\'ye kaydet ve Yeşil LED\'e yaz.'
+    }
+  },
+
+  /* ---------- HATA AVI ---------- */
+  {
+    tip: 'hata', sure: 150, ad: 'Yazım hataları', konu: 'Kod yüklenmiyor: derleyici hata veriyor',
+    sorular: [
+      {s: 41, bozuk: '  delay(30)', dogru: 'delay(30);', secenek: ['delay(30):', 'delay(30),', 'delay 30;'],
+        belirti: 'Kod yüklenmedi. Hata: expected \';\' before \'}\' (} işaretinden önce ; bekleniyordu).',
+        ipucu: 'Komutlardan birinin sonunda noktalı virgül eksik.',
+        neden: 'Her komut ; ile biter. delay(30) sonunda ; unutulmuştu.'},
+      {s: 22, bozuk: '  int simdi = digitalread(BTN_YESIL);', dogru: 'int simdi = digitalRead(BTN_YESIL);', secenek: ['int simdi = DigitalRead(BTN_YESIL);', 'int simdi = digital_read(BTN_YESIL);', 'int simdi = analogRead(BTN_YESIL);'],
+        belirti: 'Kod yüklenmedi. Hata: \'digitalread\' was not declared in this scope.',
+        ipucu: 'Arduino büyük-küçük harfe dikkat eder. Okuma komutuna bak.',
+        neden: 'digitalRead\'de R büyük yazılır.'},
+      {s: 12, bozuk: '  pinmode(LED_YESIL, OUTPUT);', dogru: 'pinMode(LED_YESIL, OUTPUT);', secenek: ['PinMode(LED_YESIL, OUTPUT);', 'pin_mode(LED_YESIL, OUTPUT);', 'pinMode(LED_YESIL, output);'],
+        belirti: 'Kod yüklenmedi. Hata: \'pinmode\' was not declared in this scope.',
+        ipucu: 'setup içindeki bir komutun harfi küçük yazılmış.',
+        neden: 'pinMode\'da M büyük yazılır.'}
+    ]
+  },
+  {
+    tip: 'hata', sure: 150, ad: 'Mantık hataları', konu: 'Kod yükleniyor ama butonlar yanlış davranıyor',
+    sorular: [
+      {s: 24, bozuk: '    yesilAcik = yesilAcik;', dogru: 'yesilAcik = !yesilAcik;', secenek: ['yesilAcik = false;', 'yesilAcik == !yesilAcik;', 'yesilAcik = HIGH;'],
+        belirti: '1. butona ne kadar basarsak basalım Yeşil LED hiç yanmıyor.',
+        ipucu: 'Basma anında yesilAcik değişiyor mu? Tersine çeviren işaret nerede?',
+        neden: '! olmadan yesilAcik hep false kalır. !yesilAcik her basışta tersler.'},
+      {s: 35, bozuk: '  if (digitalRead(BTN_KIRMIZI) == HIGH) {', dogru: 'if (digitalRead(BTN_KIRMIZI) == LOW) {', secenek: ['if (digitalRead(BTN_KIRMIZI) = LOW) {', 'if (digitalRead(BTN_KIRMIZI) != LOW) {', 'if (BTN_KIRMIZI == LOW) {'],
+        belirti: 'Kırmızı LED tam tersi çalışıyor: basmazken yanık, basınca sönüyor.',
+        ipucu: '3. butonun karar satırına bak: basılınca pin HIGH mı, LOW mu?',
+        neden: 'INPUT_PULLUP\'ta basılı buton LOW olur. Kapı zili için == LOW gerekir.'},
+      {s: 26, bozuk: '  onceki = HIGH;', dogru: 'onceki = simdi;', secenek: ['onceki = LOW;', 'simdi = onceki;', 'onceki == simdi;'],
+        belirti: '1. butona basılı tutunca Yeşil LED sabit durmuyor, hızla yanıp sönüyor.',
+        ipucu: 'Bir sonraki turda butonun hâlâ basılı olduğunu nereden bileceğiz?',
+        neden: 'onceki = HIGH yazılınca her turda yeni basılmış sanır. onceki = simdi olmalı.'}
+    ]
+  },
+  {
+    tip: 'hata', sure: 150, ad: 'Pin ve pull-up hataları', konu: 'Kablo doğru, tepki yok ya da kararsız',
+    sorular: [
+      {s: 16, bozuk: '  pinMode(BTN_YESIL, INPUT);', dogru: 'pinMode(BTN_YESIL, INPUT_PULLUP);', secenek: ['pinMode(BTN_YESIL, OUTPUT);', 'pinMode(BTN_YESIL, HIGH);', 'pinMode(LED_YESIL, INPUT_PULLUP);'],
+        belirti: '1. butona hiç dokunmadığımız halde Yeşil LED kendi kendine rastgele açılıp kapanıyor.',
+        ipucu: 'Harici direncimiz yok! Pin havada kalmasın diye hangi giriş modu lazımdı?',
+        neden: 'INPUT modunda pin havada kalır, parazit okur. INPUT_PULLUP pini 5 V\'a çeker.'},
+      {s: 2, bozuk: 'const int LED_KIRMIZI = 11;', dogru: 'const int LED_KIRMIZI = 10;', secenek: ['const int LED_KIRMIZI = 4;', 'const int LED_KIRMIZI = A0;', 'int LED_KIRMIZI = 11;'],
+        belirti: 'Kablolar doğru: Kırmızı LED 10 numaralı pinde ama 3. butona basınca hiç yanmıyor.',
+        ipucu: 'Kod Kırmızı LED için hangi pin numarasını gösteriyor?',
+        neden: 'Kod ile kablo aynı pini göstermeli: LED_KIRMIZI = 10.'},
+      {s: 41, bozuk: '  delay(3000);', dogru: 'delay(30);', secenek: ['delay(30000);', 'delay(-30);', 'delay(300)'],
+        belirti: 'Butonlar çalışıyor ama çok tembel: basınca tepki ancak birkaç saniye sonra geliyor.',
+        ipucu: 'loop her tur sonunda ne kadar bekliyor?',
+        neden: 'delay(3000) = 3 saniye bekleme; bu sırada butonlar okunmaz. 30 ms hızlı tepki verir.'}
+    ]
+  },
+
+  /* ---------- NE OLUR? ---------- */
+  {
+    tip: 'tahmin', sure: 120, ad: 'Kodu oku', konu: 'Kart açılınca ve basınca ne olur?',
+    sorular: [
+      {vurgu: [8, 29, 35], soru: 'Kartı USB\'ye taktık, hiçbir butona basmıyoruz. Hangi LED yanar?', secenek: ['Sadece Sarı LED', 'Hiçbiri', 'Hepsi', 'Sadece Kırmızı LED'],
+        ipucu: 'yesilAcik = false; serbest butonlar HIGH okur. HIGH\'da yanan hangisi?', neden: 'Sarı LED (buzdolabı ışığı) buton serbestken (HIGH) yanar; diğer ikisi sönük.'},
+      {vurgu: [23, 24], soru: '1. butona bir kez basıp elimizi çektik. Yeşil LED ne yapar?', secenek: ['Yanar ve yanık kalır', 'Sadece basılıyken yanar', 'Hiç yanmaz', '3 kez yanıp söner'],
+        ipucu: 'yesilAcik false iken !yesilAcik ne olur? Elini çekince tekrar değişir mi?', neden: 'Basma anında yesilAcik true olur. Elini çekince koşul çalışmaz, LED yanık kalır.'},
+      {vurgu: [29, 30, 32], soru: '2. butona basılı tutuyoruz. Sarı LED ne yapar?', secenek: ['Söner', 'Daha parlak yanar', 'Yanıp söner', 'Yanık kalır'],
+        ipucu: 'Basılınca BTN_SARI LOW olur. if (LOW == HIGH) doğru mu, yanlış mı?', neden: 'Basılınca LOW olur, else çalışır ve Sarı LED söner (buzdolabı kapağı kapandı).'},
+      {vurgu: [16, 17, 18], soru: 'INPUT_PULLUP ile bağlı bir butona BASILDIĞINDA digitalRead ne verir?', secenek: ['LOW', 'HIGH', '1023', '5'],
+        ipucu: 'Butonun diğer bacağı GND\'ye (0 V) bağlı.', neden: 'Basılınca pin GND\'ye bağlanır ve LOW (0) okunur.'},
+      {vurgu: [41], soru: 'loop() saniyede yaklaşık kaç kez çalışır?', secenek: ['Yaklaşık 33', '1', '3', '300'],
+        ipucu: 'Her turda 30 ms bekliyor. 1000 / 30 kaç eder?', neden: '1000 / 30 ≈ 33. Çok hızlı okur, buton tepkisi anlıktır.'}
+    ]
+  },
+  {
+    tip: 'tahmin', sure: 120, ad: 'Değiştirirsek?', konu: 'Bir kelime değişirse ne olur?',
+    sorular: [
+      {degis: {s: 8, yeni: 'bool yesilAcik = true;'}, soru: 'false yerine true yazarsak ne değişir?',
+        secenek: ['Yeşil LED açılışta yanık başlar, ilk basışta söner', 'Yeşil LED hiç sönmez', 'Yeşil LED kapı ziline döner', 'Kod hata verir'],
+        ipucu: 'Başlangıç değeri true oldu. İlk basışta !true ne olur?', neden: 'Açılışta true (yanık) başlar, ilk basışta false (sönük) olur.'},
+      {degis: {s: 23, yeni: '  if (onceki == LOW && simdi == HIGH) {'}, soru: 'HIGH ve LOW yer değiştirirse Yeşil LED ne zaman açılıp kapanır?',
+        secenek: ['Butona basınca değil, parmağını çekince', 'Hiç değişmez', 'Sürekli yanıp söner', 'Hiç çalışmaz'],
+        ipucu: 'Önce basılıydı (LOW), şimdi serbest (HIGH) = hangi an?', neden: 'Bu koşul "bırakma anını" yakalar: elini çekince LED değişir.'},
+      {degis: {s: 35, yeni: '  if (digitalRead(BTN_KIRMIZI) == HIGH) {'}, soru: 'Kırmızı LED\'de LOW yerine HIGH yazarsak ne olur?',
+        secenek: ['Kırmızı LED de buzdolabı ışığına döner (basmazsan yanık)', 'Kırmızı LED lamba anahtarı olur', 'Hiç yanmaz', 'Kod hata verir'],
+        ipucu: 'Sarı LED\'in satırıyla karşılaştır: aynısı oldu!', neden: 'Serbestken (HIGH) yanar, basılı tutunca söner.'},
+      {degis: {s: 26, sil: true}, soru: 'onceki = simdi; satırını silersek ne olur?',
+        secenek: ['1. butona basılı tutarken Yeşil LED hızla yanıp söner', 'Yeşil LED hiç yanmaz', 'Sarı LED bozulur', 'Kod hata verir'],
+        ipucu: 'onceki hep HIGH kalır. Basılı tuttuğun her turda koşul ne olur?', neden: 'onceki hep HIGH kaldığı için her 30 ms\'de bir yesilAcik terslenir.'},
+      {degis: {s: 12, sil: true}, soru: 'pinMode(LED_YESIL, OUTPUT); satırını silersek ne olur?',
+        secenek: ['Yeşil LED ya hiç yanmaz ya da çok sönük yanar', 'Kart yanar', 'Kırmızı LED de söner', 'Hiçbir şey değişmez'],
+        ipucu: 'Arduino pinleri açılışta varsayılan olarak INPUT (giriş) başlar.', neden: 'OUTPUT yapılmayan pine digitalWrite HIGH sadece dahili pull-up\'ı açar: LED çok sönük kalır.'}
+    ]
+  },
+  {
+    tip: 'tahmin', sure: 120, ad: 'Dedektif', konu: 'Sınıfta karşılaşabileceğin durumlar',
+    sorular: [
+      {vurgu: [12, 13, 14], soru: 'LED\'e 220 Ω direnç takmadan doğrudan pine bağlarsak ne risk oluşur?',
+        secenek: ['Çok yüksek akım geçer: LED ve Arduino pini zarar görebilir', 'LED daha uzun ömürlü olur', 'Hiçbir şey olmaz', 'Sadece ışık rengi değişir'],
+        ipucu: 'Direnç akımı ~13 mA\'de sınırlar. Direnç olmazsa akımı ne sınırlar?', neden: 'Dirençsiz LED aşırı akım çeker, hem LED hem pin (40 mA sınırı) zarar görebilir.'},
+      {vurgu: [16], soru: 'Buton pinini yanlışlıkla OUTPUT + HIGH yaparsak ve butona basarsak ne olur?',
+        secenek: ['5 V doğrudan GND\'ye kısa devre olur: pin zarar görebilir', 'Buton daha hızlı çalışır', 'LED daha parlak yanar', 'Hiçbir şey olmaz'],
+        ipucu: 'Buton pini GND\'ye bağlı. 5 V ile GND arasında direnç kalır mı?', neden: 'Buton pini asla OUTPUT yapılmaz; her zaman INPUT_PULLUP olmalı.'},
+      {vurgu: [16, 17, 18], soru: 'Ortak GND kablosu (Arduino GND → breadboard − rayı) çıktı. Ne olur?',
+        secenek: ['Hiçbir LED yanmaz ve butonlar çalışmaz', 'Sadece Sarı LED yanar', 'Hepsi sürekli yanar', 'Sadece Yeşil LED çalışır'],
+        ipucu: 'Elektrik devresinin tamamlanması için dönüş yolu nereden geçiyor?', neden: 'Hem LED\'ler hem butonlar ortak GND rayına bağlı; dönüş yolu kopunca devre çalışmaz.'},
+      {vurgu: [4, 5, 6], soru: '3. butona basılı tutarken aynı anda 1. butona da bastık. Ne olur?',
+        secenek: ['İkisi de bağımsız çalışır: Kırmızı yanar, Yeşil durum değiştirir', 'Kart kilitlenir', 'Sadece ilk basılan çalışır', 'Hepsi söner'],
+        ipucu: 'loop() her turda üç butonu da ayrı ayrı okuyor.', neden: 'Her butonun kendi if bloğu vardır; aynı anda birden fazla butona basılabilir.'},
+      {vurgu: [0, 1, 2], soru: 'Bir LED\'i breadboard\'a ters taktık (kısa bacak pine, uzun bacak dirence). Ne olur?',
+        secenek: ['O LED hiç yanmaz ama diğerleri normal çalışır', 'Ters renkte yanar', 'Bütün devre bozulur', 'Arduino reset atar'],
+        ipucu: 'LED tek yönlü bir parçadır (diyot): akım sadece anottan katota akar.', neden: 'Ters takılan LED akım geçirmez ve yanmaz; 180° çevirmek yeterlidir.'}
+    ]
+  }
+];
+
+/* Ders kataloğu (S01 ve B01) */
+const DERSLER = {
+  s01: {id: 's01', ad: 'S01 · Işık Anahtarı', kod: KOD, seviyeler: SEVIYELER},
+  b01: {id: 'b01', ad: 'B01 · 3 Buton, 3 LED', kod: KOD_B01, seviyeler: SEVIYELER_B01}
+};
+const VARSAYILAN_DERS = 'b01';
+function gecerliDers(id) { return typeof id === 'string' && Object.prototype.hasOwnProperty.call(DERSLER, id); }
+function dersAl(id) { return gecerliDers(id) ? DERSLER[id] : DERSLER.s01; }
+
 /* Bir seviyede kaç adım (puanlanan doğru) var */
-function siraSatirlari(sv) {
+function siraSatirlari(sv, kod = KOD) {
   const r = [];
-  for (let i = sv.aralik[0]; i <= sv.aralik[1]; i++) if (KOD.satirlar[i].trim()) r.push(i);
+  for (let i = sv.aralik[0]; i <= sv.aralik[1]; i++) if (kod.satirlar[i].trim()) r.push(i);
   return r;
 }
-function adimSayisi(sv) {
-  if (sv.tip === 'sirala') return siraSatirlari(sv).length;
+function adimSayisi(sv, kod = KOD) {
+  if (sv.tip === 'sirala') return siraSatirlari(sv, kod).length;
   if (sv.tip === 'hata' || sv.tip === 'tahmin') return sv.sorular.length;
   return sv.bosluk.length;
 }
@@ -301,11 +592,11 @@ function kodKismi(t) { const i = t.indexOf('//'); return (i < 0 ? t : t.slice(0,
 
 /* Bir seviyenin satırlarını boşluklu parçalara böler:
    her satır = [ 'metin' | {id, m, k} , ... ] */
-function seviyeSatirlari(sv) {
-  const satirlar = KOD.satirlar.map(t => [t]);
+function seviyeSatirlari(sv, kod = KOD) {
+  const satirlar = kod.satirlar.map(t => [t]);
   // aynı satırdaki boşlukları sağdan sola işlemek için konum hesapla
   const konum = sv.bosluk.map((b, id) => {
-    const t = KOD.satirlar[b.s];
+    const t = kod.satirlar[b.s];
     let i = -1, n = b.n || 0;
     const kelime = /^[A-Za-z_]\w*$/.test(b.m);
     let bas = 0;
@@ -324,7 +615,7 @@ function seviyeSatirlari(sv) {
   konum.forEach(k => (satirBazli[k.s] = satirBazli[k.s] || []).push(k));
   Object.entries(satirBazli).forEach(([s, ks]) => {
     ks.sort((a, b) => a.i - b.i);
-    const t = KOD.satirlar[s], parca = [];
+    const t = kod.satirlar[s], parca = [];
     let bas = 0;
     ks.forEach(k => {
       parca.push(t.slice(bas, k.i));

@@ -14,26 +14,27 @@ Derste kaçırdın mı? Evde yeniden kurmak mı istiyorsun? Aşağıdaki yol har
 |---|---|
 | 🏁 **Kod Yarışı'na katıl** (telefonla) | Tahtadaki **QR'ı okut** ya da [**Kod Yarışı'nı aç**](https://arif7esat.github.io/Robotic-Coding/kod-yarisi/index.html) → tahtadaki **oda kodunu** ve **adını** yaz |
 | 🖥️ Dersi evde tekrar et (kit olmadan) | Aşağıdaki **Evde dene: Wokwi simülasyonları** tablosu · [wokwi-evde-dene/](wokwi-evde-dene/) |
-| 💡 Bugünkü dersin kodu (S01) | [Işık Anahtarı](4-sensorler/S01_isik_theremini/Isik_Anahtari_S01/Isik_Anahtari_S01.ino) · [Işık Theremini](4-sensorler/S01_isik_theremini/Adim2_Kod_S01/Adim2_Kod_S01.ino) |
+| 💡 Bugünkü dersin kodu (B01 · 3 Buton, 3 LED) | [Adim2_Kod_B01.ino](5-buton-ve-ledler/B01_uc_buton_uc_led/Adim2_Kod_B01/Adim2_Kod_B01.ino) · (Geçen hafta S01: [Işık Anahtarı](4-sensorler/S01_isik_theremini/Isik_Anahtari_S01/Isik_Anahtari_S01.ino)) |
 | 🔧 Arduino'yu kur, kodu karta yükle | [Başlarken](rehber/BASLARKEN.md) |
 | 🆘 Bir şey çalışmıyor | [Sorun giderme](rehber/SORUN-GIDERME.md) |
 | 📖 Bir kelimeyi bilmiyorum | [Sözlük](rehber/SOZLUK.md) |
 
 ### 🧑‍🏫 Öğretmen için (akıllı tahta)
 
-**Şu anki ders: S01 · Işık sensörü (LDR + buzzer)**, ders akışı sırasıyla:
+**Şu anki ders: B01 · 3 Buton, 3 LED (lamba anahtarı · buzdolabı ışığı · kapı zili)**, ders akışı sırasıyla:
 
 | Ders anı | Tahtada aç | Not |
 |---|---|---|
-| 1️⃣ Devreyi kur | [Adım 1 · Doküman (PDF)](4-sensorler/S01_isik_theremini/Adim1_Dokuman_S01.pdf) | Parçalar, montaj, kontrol listesi |
-| 2️⃣ Kodu göster ve yükle | [**Işık Anahtarı** (önerilen)](4-sensorler/S01_isik_theremini/Isik_Anahtari_S01/Isik_Anahtari_S01.ino) · [Işık Theremini](4-sensorler/S01_isik_theremini/Adim2_Kod_S01/Adim2_Kod_S01.ino) | Kartı açarken LDR'nin üstü **açık** olsun; ışık değişirse RESET |
-| 3️⃣ Kod yapbozu (tahtada, parmakla) | [**Kod Atölyesi**](https://arif7esat.github.io/Robotic-Coding/kod-atolyesi/index.html) | İnternetsiz de çalışır: `kod-atolyesi/index.html` dosyasını USB'den çift tıkla |
-| 4️⃣ Kod Yarışı (telefonlarla) | [**Kod Yarışı · Tahta**](https://arif7esat.github.io/Robotic-Coding/kod-yarisi/ogretmen.html) | QR'ı göster → öğrenciler katılır → seviye seç → **Seviyeyi başlat**. İnternet gerekir |
-| 5️⃣ Görevler | [Adım 3 · Görev (PDF)](4-sensorler/S01_isik_theremini/Adim3_Gorev_S01.pdf) | Devreye dokunmadan, sadece kod |
-| 6️⃣ Cevaplar | [Adım 4 · Cevap (PDF)](4-sensorler/S01_isik_theremini/Adim4_Cevap_Dokuman_S01.pdf) · [cevap kodu](4-sensorler/S01_isik_theremini/Adim4_Cevap_S01/Adim4_Cevap_S01.ino) | Kodda `GOREV = 1, 2, 3` |
-| ➕ Erken bitirenlere | [Karar](4-sensorler/S01_isik_theremini/Ekstra_Karar_S01/Ekstra_Karar_S01.ino) · [Döngü](4-sensorler/S01_isik_theremini/Ekstra_Dongu_S01/Ekstra_Dongu_S01.ino) · [Profesyonel](4-sensorler/S01_isik_theremini/Ekstra_Pro_S01/Ekstra_Pro_S01.ino) | Aynı devre |
+| 1️⃣ Devreyi kur | [Adım 1 · Doküman (PDF)](5-buton-ve-ledler/B01_uc_buton_uc_led/Adim1_Dokuman_B01.pdf) | 3 LED, 3× 220 Ω, 3 buton (çapraz bacak, dirençsiz), 10 kablo |
+| 2️⃣ Kodu göster ve yükle | [**Adim2_Kod_B01.ino**](5-buton-ve-ledler/B01_uc_buton_uc_led/Adim2_Kod_B01/Adim2_Kod_B01.ino) | Yeşil: aç/kapa · Sarı: basmazsan yanık · Kırmızı: basılı tutunca yanık |
+| 3️⃣ Kod yapbozu (tahtada, parmakla) | [**Kod Atölyesi (B01)**](https://arif7esat.github.io/Robotic-Coding/kod-atolyesi/index.html?ders=b01) | Üstten S01 / B01 seçilebilir · Bitince canlı 3 buton + 3 LED simülasyonu |
+| 4️⃣ Kod Yarışı (telefonlarla) | [**Kod Yarışı · Tahta (B01)**](https://arif7esat.github.io/Robotic-Coding/kod-yarisi/ogretmen.html?ders=b01) | Üstten S01 / B01 seçilebilir · QR → katıl → seviye seç → başlat |
+| 5️⃣ Görevler | [Adım 3 · Görev (PDF)](5-buton-ve-ledler/B01_uc_buton_uc_led/Adim3_Gorev_B01.pdf) | Devreye dokunmadan, sadece kod |
+| 6️⃣ Cevaplar | [Adım 4 · Cevap (PDF)](5-buton-ve-ledler/B01_uc_buton_uc_led/Adim4_Cevap_Dokuman_B01.pdf) · [cevap kodu](5-buton-ve-ledler/B01_uc_buton_uc_led/Adim4_Cevap_B01/Adim4_Cevap_B01.ino) | Kodda `GOREV = 1, 2, 3` |
 
-**Kod Yarışı'nda 15 seviye var**, hepsi Işık Anahtarı kodu üzerinde. Seviyeye tıklayınca önerilen süre kendiliğinden seçilir.
+*(Geçen haftanın dersi **S01 · Işık Anahtarı** için → [4-sensorler/](4-sensorler/) · [Kod Atölyesi S01](https://arif7esat.github.io/Robotic-Coding/kod-atolyesi/index.html?ders=s01) · [Kod Yarışı S01](https://arif7esat.github.io/Robotic-Coding/kod-yarisi/ogretmen.html?ders=s01))*
+
+**Kod Yarışı'nda her derste 15 seviye var** (S01 ve B01 üstten seçilir). Seviyeye tıklayınca önerilen süre kendiliğinden seçilir.
 
 | Tür | Seviyeler | Öğrenci ne yapar? |
 |---|---|---|
@@ -45,7 +46,7 @@ Derste kaçırdın mı? Evde yeniden kurmak mı istiyorsun? Aşağıdaki yol har
 **Tahta ipuçları:**
 - **Kodu büyük göstermek:** `.ino` bağlantısını aç, `Ctrl` + `+` ile yazıyı büyüt. Sadece kodu görmek için sağ üstteki **Raw** düğmesine bas.
 - **Kod Yarışı:** Her seviyeden sonra sıralama çıkar. **Sonraki seviye** ile devam et. Sayfa yenilense de oda ve puanlar kaybolmaz. Yeni sınıf için **Yeni oda** düğmesine bas.
-- **Eski bölümler:** Her bölümün sayfasında dokümanlar, kodlar ve cevaplar tek tabloda: [1. Bölüm](1-arduino-temelleri/) ([kitapçık](1-arduino-temelleri/Arduino_Temelleri.pdf)) · [2. Bölüm](2-matris-ile-kodlama/) ([kitapçık](2-matris-ile-kodlama/Matris_ile_Kodlama_Kod_Mantigi.pdf)) · [3. Bölüm](3-stacker/) ([kitapçık](3-stacker/Stacker_Ders_Kitapcigi.pdf)) · [4. Bölüm](4-sensorler/)
+- **Eski bölümler:** Her bölümün sayfasında dokümanlar, kodlar ve cevaplar tek tabloda: [1. Bölüm](1-arduino-temelleri/) ([kitapçık](1-arduino-temelleri/Arduino_Temelleri.pdf)) · [2. Bölüm](2-matris-ile-kodlama/) ([kitapçık](2-matris-ile-kodlama/Matris_ile_Kodlama_Kod_Mantigi.pdf)) · [3. Bölüm](3-stacker/) ([kitapçık](3-stacker/Stacker_Ders_Kitapcigi.pdf)) · [4. Bölüm](4-sensorler/) · [5. Bölüm](5-buton-ve-ledler/)
 
 > Kod Atölyesi ve Kod Yarışı bağlantıları açılmıyorsa GitHub Pages kapalıdır: depoda **Settings → Pages → Branch: `main`, klasör: `/ (root)` → Save**. 1–2 dakika sonra açılır.
 
@@ -61,6 +62,7 @@ Bölümleri **sırayla** takip et. Devre 1. bölümde adım adım kurulur, sonra
 | **2** | [**Matris ile Kodlama**](2-matris-ile-kodlama/): hazır `matris.h` ile değişken, döngü, dizi, fonksiyon. Emoji, zar, ilk oyun | P1 → P8 | ★★☆ |
 | **3** | [**Stacker**](3-stacker/): kule dikme oyunu. Hepsini birleştiren final projesi | 1 oyun | ★★★ |
 | **4** | [**Sensörler**](4-sensorler/): sıfırdan, az kablolu yeni devreler. Arduino dış dünyayı ölçer: ışık, sıcaklık… `analogRead`, `map`, `tone` | S01 → | ★☆☆ |
+| **5** | [**Buton ve LED'ler**](5-buton-ve-ledler/): 3 LED, 3 buton, 3 farklı mantık (lamba anahtarı, buzdolabı ışığı, kapı zili). `INPUT_PULLUP`, `bool`, `!` | B01 → | ★☆☆ |
 
 > İlk kez mi buradasın? → [Başlarken](rehber/BASLARKEN.md): Arduino IDE'yi kur, kodu indir, karta yükle.
 >
@@ -127,6 +129,7 @@ Ayrıntılar ve devre dosyaları → [wokwi-evde-dene/](wokwi-evde-dene/)
    ...
 3-stacker/                  ← 3. bölüm: oyun kodları + kitapçık PDF'leri
 4-sensorler/                ← 4. bölüm: sensör dersleri (1. bölümdeki gibi Adım 1-4)
+5-buton-ve-ledler/          ← 5. bölüm: 3 buton, 3 LED (lamba anahtarı, ters mantık, kapı zili)
 wokwi-evde-dene/            ← tarayıcıda simülasyon: her dersin devresi (ders + görev çözümü)
 rehber/                     ← Başlarken, Sorun giderme, Sözlük, Arduino rehberleri
 arsiv/                      ← eski denemeler (derste kullanılmıyor)

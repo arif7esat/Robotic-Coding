@@ -82,7 +82,11 @@ select{height:54px;border:1px solid var(--line);border-radius:12px;background:#f
   <div class="kutu sag">
     <!-- seviye seç -->
     <div id="vSec">
-      <h2>Seviye seç</h2><div class="alt">Kod: <b>Isik_Anahtari_S01.ino</b> · Öğrenciler sadece seçtiğin seviyeyi çözer.</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:4px">
+        <h2 style="margin:0">Seviye seç</h2>
+        <select id="dersSec" style="height:44px;font-size:15px"></select>
+      </div>
+      <div class="alt">Kod: <b id="dersDosya">Adim2_Kod_B01.ino</b> · Öğrenciler sadece seçtiğin seviyeyi çözer.</div>
       <div class="seviyeler" id="seviyeler"></div>
       <div class="ayarlar">
         <select id="sure"><option value="60">60 saniye</option><option value="90" selected>90 saniye</option><option value="120">120 saniye</option><option value="150">150 saniye</option><option value="180">180 saniye</option></select>
@@ -114,6 +118,8 @@ select{height:54px;border:1px solid var(--line);border-radius:12px;background:#f
 const $ = s => document.querySelector(s);
 /* Durum her değişiklikte kaydedilir: sayfa yenilenince ya da geri gelince kaldığı yerden devam eder. */
 let D = temizDurum(kayit.al('ky-ogretmen', null)) || yeniDurum();
+const urlDers = new URLSearchParams(location.search).get('ders');
+if (D.asama === 'bekle' && gecerliDers(urlDers) && urlDers !== D.ders) { D.ders = urlDers; D.seviye = 0; kayit.yaz('ky-ogretmen', D); }
 /* Kayıtlı durum da denetlenir (eski ya da bozulmuş veri tahtayı bozmasın) */
 function temizDurum(d) {
   if (!d || typeof d !== 'object' || !/^\d{4}$/.test(d.oda)) return null;
@@ -127,11 +133,25 @@ function temizDurum(d) {
       tamam: x.tamam === true, sureSn: tamsayi(x.sureSn, 0, 600), bitti: x.bitti === true}; });
     oy[id] = {id, ad, toplam: tamsayi(o.toplam, 0, 1e6), turlar, son: tamsayi(o.son, 0, Date.now())};
   });
-  return {oda: d.oda, oyuncular: oy, tur: tamsayi(d.tur, 0, 1e6), seviye: tamsayi(d.seviye, 0, SEVIYELER.length - 1),
+  const dersId = gecerliDers(d.ders) ? d.ders : 's01';
+  const dObj = dersAl(dersId);
+  const oynanan = {};
+  if (Array.isArray(d.oynanan)) {
+    oynanan.s01 = d.oynanan.filter(i => Number.isInteger(i) && DERSLER.s01.seviyeler[i]);
+  } else if (d.oynanan && typeof d.oynanan === 'object') {
+    Object.keys(DERSLER).forEach(k => {
+      if (Array.isArray(d.oynanan[k])) oynanan[k] = d.oynanan[k].filter(i => Number.isInteger(i) && DERSLER[k].seviyeler[i]);
+    });
+  }
+  return {oda: d.oda, ders: dersId, oyuncular: oy, tur: tamsayi(d.tur, 0, 1e6), seviye: tamsayi(d.seviye, 0, dObj.seviyeler.length - 1),
     sureMs: tamsayi(d.sureMs, 10000, 600000), bitis: tamsayi(d.bitis, 0, 1e15), asama: ['bekle', 'oyun', 'siralama'].includes(d.asama) ? d.asama : 'bekle',
-    oynanan: Array.isArray(d.oynanan) ? d.oynanan.filter(i => Number.isInteger(i) && SEVIYELER[i]) : []};
+    oynanan};
 }
-function yeniDurum(oda) { return {oda: oda || String(1000 + Math.floor(Math.random() * 9000)), oyuncular: {}, tur: 0, seviye: 0, sureMs: 90000, bitis: 0, asama: 'bekle', oynanan: []}; }
+function yeniDurum(oda) {
+  const urlDers = new URLSearchParams(location.search).get('ders');
+  const ders = gecerliDers(urlDers) ? urlDers : VARSAYILAN_DERS;
+  return {oda: oda || String(1000 + Math.floor(Math.random() * 9000)), ders, oyuncular: {}, tur: 0, seviye: 0, sureMs: 90000, bitis: 0, asama: 'bekle', oynanan: {}};
+}
 const kaydet = () => kayit.yaz('ky-ogretmen', D);
 let ag = null, sayac = null;
 /* Mesaj seli tahtayı dondurmasın: çizim, kayıt ve yayın seyreltilir */
@@ -166,7 +186,8 @@ function mesaj(m) {
   const yeni = !Object.prototype.hasOwnProperty.call(D.oyuncular, m.id);
   if (yeni && (ad.length < 2 || Object.keys(D.oyuncular).length >= EN_FAZLA_OYUNCU)) return;
   const o = oyuncu(m.id, ad);
-  const toplam = adimSayisi(SEVIYELER[D.seviye]);
+  const ders = dersAl(D.ders);
+  const toplam = adimSayisi(ders.seviyeler[D.seviye], ders.kod);
   if (m.t === 'katil' || yeni) { kaydetSonra(); yayinlaSonra(); }
   if (m.t === 'ilerleme' && m.tur === D.tur) {
     const t = o.turlar[D.tur] || {};
@@ -198,7 +219,7 @@ function siralamaListesi() {
 function yayinla() {
   if (!ag) return;
   const oy = {}; Object.values(D.oyuncular).forEach(o => oy[o.id] = {toplam: o.toplam});
-  ag.gonder({t: 'durum', asama: D.asama, tur: D.tur, seviye: D.seviye, sureMs: D.sureMs, bitis: D.bitis, simdi: Date.now(),
+  ag.gonder({t: 'durum', asama: D.asama, ders: D.ders, tur: D.tur, seviye: D.seviye, sureMs: D.sureMs, bitis: D.bitis, simdi: Date.now(),
     siralama: D.asama === 'siralama' ? siralamaListesi() : null, oyuncular: oy});
 }
 setInterval(() => { yayinla(); ciz(); }, 4000);          // geç katılan ya da sayfayı yenileyen telefonlar yakalasın
@@ -206,21 +227,29 @@ setInterval(() => { yayinla(); ciz(); }, 4000);          // geç katılan ya da 
 /* ---------- akış ---------- */
 let secilen = D.seviye || 0;
 /* Seviye seçilince önerilen süre de seçilir (tıklama, "Sonraki seviye" ve sayfa açılışı) */
-function seviyeyiSec(i) { secilen = i; $('#sure').value = String(SEVIYELER[i].sure || 90); }
+function seviyeyiSec(i) { const svler = dersAl(D.ders).seviyeler; secilen = Math.min(svler.length - 1, Math.max(0, i)); $('#sure').value = String(svler[secilen].sure || 90); }
+$('#dersSec').innerHTML = Object.values(DERSLER).map(d => '<option value="' + d.id + '">' + esc(d.ad) + '</option>').join('');
+$('#dersSec').value = D.ders;
+$('#dersSec').onchange = () => {
+  if (D.asama !== 'bekle') return;
+  D.ders = gecerliDers($('#dersSec').value) ? $('#dersSec').value : VARSAYILAN_DERS;
+  D.seviye = 0; seviyeyiSec(0); kaydet(); yayinla(); ciz();
+};
 seviyeyiSec(secilen);
 $('#baslat').onclick = () => {
   D.tur += 1; D.seviye = secilen; D.sureMs = +$('#sure').value * 1000; D.bitis = Date.now() + D.sureMs + 1500; D.asama = 'oyun';
-  if (!D.oynanan.includes(secilen)) D.oynanan.push(secilen);
+  D.oynanan[D.ders] = D.oynanan[D.ders] || [];
+  if (!D.oynanan[D.ders].includes(secilen)) D.oynanan[D.ders].push(secilen);
   kaydet(); yayinla(); ciz();
 };
 function siralamayaGec() { if (D.asama !== 'oyun') return; D.asama = 'siralama'; kaydet(); yayinla(); ciz(); }
 $('#erkenBitir').onclick = siralamayaGec;
-$('#sonraki').onclick = () => { seviyeyiSec(Math.min(SEVIYELER.length - 1, D.seviye + 1)); D.asama = 'bekle'; kaydet(); yayinla(); ciz(); };
+$('#sonraki').onclick = () => { seviyeyiSec(Math.min(dersAl(D.ders).seviyeler.length - 1, D.seviye + 1)); D.asama = 'bekle'; kaydet(); yayinla(); ciz(); };
 $('#seviyeSec').onclick = () => { D.asama = 'bekle'; kaydet(); yayinla(); ciz(); };
 $('#genelSira').onclick = () => { D.asama = 'siralama'; kaydet(); yayinla(); ciz(); };
 $('#yeniOda').onclick = () => { if (confirm('Yeni oda açılsın mı? Öğrenciler yeni kodla tekrar katılmalı, bu odadaki puanlar silinir.')) { D = yeniDurum(); kaydet(); location.reload(); } };
 $('#sifirla').onclick = () => { if (confirm('Bütün puanlar sıfırlansın mı? Öğrenciler odada kalır.')) {
-  Object.values(D.oyuncular).forEach(o => { o.toplam = 0; o.turlar = {}; }); D.oynanan = []; D.asama = 'bekle'; kaydet(); yayinla(); ciz(); } };
+  Object.values(D.oyuncular).forEach(o => { o.toplam = 0; o.turlar = {}; }); D.oynanan = {}; D.asama = 'bekle'; kaydet(); yayinla(); ciz(); } };
 
 /* ---------- çizim ---------- */
 function ciz() {
@@ -230,29 +259,31 @@ function ciz() {
   $('#vSec').classList.toggle('gizli', D.asama !== 'bekle');
   $('#vOyun').classList.toggle('gizli', D.asama !== 'oyun');
   $('#vSira').classList.toggle('gizli', D.asama !== 'siralama');
+  const ders = dersAl(D.ders), svler = ders.seviyeler, oyn = D.oynanan[D.ders] || [];
   if (D.asama === 'bekle') {
-    $('#seviyeler').innerHTML = SEVIYELER.map((s, i) => (i === 0 || SEVIYELER[i - 1].tip !== s.tip ? '<div class="grup">' + esc(TIP_AD[s.tip]) + '</div>' : '') + '<button class="sv' + (i === secilen ? ' secili' : '') + (D.oynanan.includes(i) ? ' oynandi' : '') + '" data-i="' + i + '"><b>SEVİYE ' + (i + 1) + '</b><strong>' + esc(s.ad) + '</strong><span>' + esc(s.konu) + '</span></button>').join('');
+    $('#dersSec').value = D.ders;
+    $('#dersDosya').textContent = ders.kod.dosya;
+    $('#seviyeler').innerHTML = svler.map((s, i) => (i === 0 || svler[i - 1].tip !== s.tip ? '<div class="grup">' + esc(TIP_AD[s.tip]) + '</div>' : '') + '<button class="sv' + (i === secilen ? ' secili' : '') + (oyn.includes(i) ? ' oynandi' : '') + '" data-i="' + i + '"><b>SEVİYE ' + (i + 1) + '</b><strong>' + esc(s.ad) + '</strong><span>' + esc(s.konu) + '</span></button>').join('');
     document.querySelectorAll('.sv').forEach(b => b.onclick = () => { seviyeyiSec(+b.dataset.i); ciz(); });
   }
   if (D.asama === 'oyun') {
-    const sv = SEVIYELER[D.seviye];
-    $('#oBaslik').textContent = 'Seviye ' + (D.seviye + 1) + ' · ' + TIP_AD[sv.tip] + ' · ' + sv.ad; $('#oAlt').textContent = sv.konu;
+    const sv = svler[D.seviye];
+    $('#oBaslik').textContent = ders.ad + ' · Seviye ' + (D.seviye + 1) + ' · ' + TIP_AD[sv.tip] + ' · ' + sv.ad; $('#oAlt').textContent = sv.konu;
     const akt = aktifOyuncular(), biten = akt.filter(o => (o.turlar[D.tur] || {}).bitti).length;
     $('#oAlt').textContent = sv.konu + ' · ' + biten + ' / ' + akt.length + ' kişi bitirdi';
-    $('#ilerleme').innerHTML = akt.sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(o => { const t = o.turlar[D.tur] || {}, top = t.toplam || adimSayisi(sv);
+    $('#ilerleme').innerHTML = akt.sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(o => { const t = o.turlar[D.tur] || {}, top = t.toplam || adimSayisi(sv, ders.kod);
       return '<div class="ilr' + (t.bitti ? ' bitti' : '') + '"><b>' + esc(o.ad) + '<em>' + (t.bitti ? t.puan + ' p' : (t.dogru || 0) + '/' + top) + '</em></b><div class="bar"><i style="width:' + (100 * (t.dogru || 0) / top) + '%"></i></div></div>'; }).join('');
     sayacCiz();
   }
   if (D.asama === 'siralama') {
     const l = siralamaListesi();
-    const sv = SEVIYELER[D.seviye];
     $('#sBaslik').textContent = D.tur ? 'Sıralama · Seviye ' + (D.seviye + 1) + ' sonrası' : 'Genel sıralama';
     $('#sAlt').textContent = D.tur ? 'Yeşil: bu seviyede alınan puan · sağda toplam puan' : '';
     if (!$('#tablo').dataset.imza || $('#tablo').dataset.imza !== JSON.stringify(l)) {
       $('#tablo').dataset.imza = JSON.stringify(l);
       $('#tablo').innerHTML = l.slice(0, 10).map((x, i) => '<div class="tsat' + (i === 0 ? ' ilk' : i === 1 ? ' iki' : i === 2 ? ' uc' : '') + '" style="animation-delay:' + (i * 90) + 'ms"><span class="no">' + (i + 1) + '</span><span class="ad">' + esc(x.ad) + '</span><span class="tp">+' + x.turPuan + '</span><span class="top-p">' + x.toplam + '</span></div>').join('') || '<div class="alt">Henüz puan yok.</div>';
     }
-    $('#sonraki').classList.toggle('gizli', D.seviye >= SEVIYELER.length - 1);
+    $('#sonraki').classList.toggle('gizli', D.seviye >= svler.length - 1);
   }
 }
 function sayacCiz() {

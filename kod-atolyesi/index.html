@@ -137,6 +137,18 @@ input[type=range]::-moz-range-thumb{width:40px;height:40px;border-radius:50%;bac
 .kaydir{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:6px}
 .formul{font:600 15px var(--mono);color:#394049;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-top:12px}
 
+.ders-sec{height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 12px;font:inherit;font-weight:700;font-size:15px;color:var(--ink);cursor:pointer;max-width:220px}
+.b01-deney{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:12px 0 18px}
+.b01-kol{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.b01-led{width:54px;height:54px;border-radius:50%;background:#d6d3ca;border:3px solid #aeb4bc;transition:background .12s,box-shadow .12s}
+.b01-led.yesil.yan{background:#2ecc71;border-color:#1f9d55;box-shadow:0 0 24px rgba(46,204,113,.85)}
+.b01-led.sari.yan{background:#f1c40f;border-color:#d9a400;box-shadow:0 0 24px rgba(241,196,15,.85)}
+.b01-led.kirmizi.yan{background:#e74c3c;border-color:#d6342c;box-shadow:0 0 24px rgba(231,76,60,.85)}
+.b01-btn{width:100%;min-height:58px;border:0;border-radius:12px;background:#1d232b;color:#fff;font:inherit;font-weight:800;font-size:16px;touch-action:none;box-shadow:0 4px 0 #0c0f13;transition:transform .08s,box-shadow .08s}
+.b01-btn.basili{transform:translateY(3px);box-shadow:0 1px 0 #0c0f13;background:#0f7c86}
+.b01-kol small{color:var(--muted);font-size:13px;line-height:1.3}
+.b01-durum{font:700 13px var(--mono);color:#394049;background:#f3f1eb;padding:4px 8px;border-radius:6px}
+.gizli{display:none!important}
 @media (max-width:1100px){
   .ana{grid-template-columns:1fr;overflow:auto}.top{gap:10px;padding:0 12px}.proj{display:none}
   .g{min-width:70px}.g span{font-size:19px}
@@ -153,6 +165,7 @@ input[type=range]::-moz-range-thumb{width:40px;height:40px;border-radius:50%;bac
     Kod Atölyesi
   </div>
   <div class="proj"><small id="projNo">4 · Sensörler · S01</small><b id="projAd">Işık Theremini</b></div>
+  <select class="ders-sec" id="dersSec" aria-label="Ders seç"></select>
   <div class="seviye" id="seviyeler"></div>
   <div class="sp"></div>
   <div class="gosterge">
@@ -171,7 +184,7 @@ input[type=range]::-moz-range-thumb{width:40px;height:40px;border-radius:50%;bac
   <div class="editor">
     <div class="sekme"><div><i></i><span id="dosya">Adim2_Kod_S01.ino</span></div><span class="yol" id="yol"></span></div>
     <div class="kod" id="kod"></div>
-    <div class="durum"><span>Arduino Uno</span><span>LDR → A0 · Buzzer → A5</span><span class="sag" id="kalan"></span></div>
+    <div class="durum"><span>Arduino Uno</span><span id="pinBilgi">LDR → A0 · Buzzer → A5</span><span class="sag" id="kalan"></span></div>
   </div>
   <div class="sag-panel">
     <div class="kutu cekmece">
@@ -201,7 +214,7 @@ input[type=range]::-moz-range-thumb{width:40px;height:40px;border-radius:50%;bac
 
 <div class="perde" id="deneyPerde"><div class="kart">
   <h2>Devreyi dene</h2><div class="alt" id="deneyAlt">Kaydırıcı LDR'ye düşen ışık. Elini sensörün üstüne getirmiş gibi sola çek.</div>
-  <div class="deney">
+  <div class="deney" id="deneyS01">
     <div class="ldr-gor">
       <svg viewBox="0 0 220 220" width="220" height="220">
         <rect x="0" y="0" width="220" height="220" fill="#eef1ec"/>
@@ -223,6 +236,29 @@ input[type=range]::-moz-range-thumb{width:40px;height:40px;border-radius:50%;bac
       <div class="formul" id="formul"></div>
     </div>
   </div>
+  <div class="b01-deney gizli" id="deneyB01">
+    <div class="b01-kol">
+      <div class="b01-led yesil" id="simLedY"></div>
+      <b>Yeşil · Pin 8</b>
+      <small>Lamba anahtarı<br>1 kez bas → aç/kapa</small>
+      <div class="b01-durum" id="simDurY">yesilAcik = false</div>
+      <button class="b01-btn" id="simBtnY">Buton 1 (Pin 2)</button>
+    </div>
+    <div class="b01-kol">
+      <div class="b01-led sari yan" id="simLedS"></div>
+      <b>Sarı · Pin 9</b>
+      <small>Buzdolabı ışığı<br>basılı tut → söner</small>
+      <div class="b01-durum" id="simDurS">BTN_SARI = HIGH</div>
+      <button class="b01-btn" id="simBtnS">Buton 2 (Pin 3)</button>
+    </div>
+    <div class="b01-kol">
+      <div class="b01-led kirmizi" id="simLedK"></div>
+      <b>Kırmızı · Pin 10</b>
+      <small>Kapı zili<br>basılı tut → yanar</small>
+      <div class="b01-durum" id="simDurK">BTN_KIRMIZI = HIGH</div>
+      <button class="b01-btn" id="simBtnK">Buton 3 (Pin 4)</button>
+    </div>
+  </div>
   <div class="btns"><button class="btn yesil" id="calBtn">Sesi aç</button><button class="btn" id="deneKapat">Kapat</button></div>
 </div></div>
 
@@ -233,7 +269,7 @@ input[type=range]::-moz-range-thumb{width:40px;height:40px;border-radius:50%;bac
    dosyalarıyla birebir aynıdır (sadece baştaki açıklama yok).
    ============================================================ */
 const PROJELER = [{
-  no: '4 · Sensörler · S01', ad: 'Işık Theremini',
+  id: 's01', no: '4 · Sensörler · S01', ad: 'Işık Theremini', pinBilgi: 'LDR → A0 · Buzzer → A5',
   seviyeler: [{
     ad: 'Temel 1', konu: 'İskelet: setup, loop, { } ;', dosya: 'Adim2_Kod_S01.ino',
     kod: [
@@ -442,11 +478,303 @@ const PROJELER = [{
     yanlis: [['delay','fn'],['abs','fn'],['random','fn'],['analogWrite','fn'],['<','op'],['bool','type']],
     deney: {min: 150, max: 900, fmin: 150, fmax: 1800, yumusak: true}
   }]
+}, {
+  id: 'b01', no: '5 · Buton ve LED\'ler · B01', ad: '3 Buton, 3 LED', pinBilgi: 'LED: 8, 9, 10 · Buton: 2, 3, 4',
+  seviyeler: [{
+    ad: 'Temel 1', konu: 'İskelet: setup, loop, { } ;', dosya: 'Adim2_Kod_B01.ino',
+    kod: [
+      'const int LED_YESIL   = 8{{s1}}    // 1. LED: lamba anahtari (ac / kapa)',
+      'const int LED_SARI    = 9;    // 2. LED: buzdolabi isigi (ters mantik)',
+      'const int LED_KIRMIZI = 10;   // 3. LED: kapi zili (basili tutunca yanik)',
+      '',
+      'const int BTN_YESIL   = 2;    // 1. buton (INPUT_PULLUP: basinca LOW)',
+      'const int BTN_SARI    = 3;    // 2. buton',
+      'const int BTN_KIRMIZI = 4;    // 3. buton',
+      '',
+      'bool yesilAcik = false;       // yesil LED su an yanik mi?',
+      'int  onceki    = HIGH;        // 1. butonun bir onceki durumu',
+      '',
+      '{{s2}} {{s3}}() {{s4}}',
+      '  pinMode(LED_YESIL, OUTPUT);',
+      '  pinMode(LED_SARI, OUTPUT);',
+      '  pinMode(LED_KIRMIZI, OUTPUT);',
+      '',
+      '  pinMode(BTN_YESIL, INPUT_PULLUP);',
+      '  pinMode(BTN_SARI, INPUT_PULLUP);',
+      '  pinMode(BTN_KIRMIZI, INPUT_PULLUP);',
+      '{{s5}}',
+      '',
+      'void {{s6}}() {',
+      '  int simdi = digitalRead(BTN_YESIL);',
+      '  if (onceki == HIGH && simdi == LOW) {',
+      '    yesilAcik = !yesilAcik;',
+      '  }',
+      '  onceki = simdi;',
+      '  digitalWrite(LED_YESIL, yesilAcik);',
+      '',
+      '  if (digitalRead(BTN_SARI) == HIGH) {',
+      '    digitalWrite(LED_SARI, HIGH);',
+      '  } else {',
+      '    digitalWrite(LED_SARI, LOW);',
+      '  }',
+      '',
+      '  if (digitalRead(BTN_KIRMIZI) == LOW) {',
+      '    digitalWrite(LED_KIRMIZI, HIGH);',
+      '  } else {',
+      '    digitalWrite(LED_KIRMIZI, LOW);',
+      '  }',
+      '',
+      '  delay(30){{s7}}',
+      '}'
+    ],
+    bosluk: {
+      s1: {c: ';', k: 'op', n: 'Noktalı virgül bir komutun bittiğini söyler. Türkçedeki nokta gibi.'},
+      s2: {c: 'void', k: 'type', n: '"void" boş demek: setup iş yapar ama geriye bir sonuç döndürmez.'},
+      s3: {c: 'setup', k: 'fn', n: 'setup, kart açılınca sadece BİR KEZ çalışır: pin ayarları burada yapılır.'},
+      s4: {c: '{', k: 'op', n: 'Süslü parantez açılınca setup fonksiyonunun gövdesi başlar.'},
+      s5: {c: '}', k: 'op', n: 'Açılan her süslü parantez kapanmalı. Burada setup bitiyor.'},
+      s6: {c: 'loop', k: 'fn', n: 'loop, setup bittikten sonra sonsuza kadar tekrar eder: butonları sürekli okur.'},
+      s7: {c: ';', k: 'op', n: 'delay(30) bir komuttur; noktalı virgülle biter.'}
+    },
+    yanlis: [[':','op'],[',','op'],['main','fn'],['start','fn'],['int','type']],
+    deney: {tip: 'b01'}
+  }, {
+    ad: 'Temel 2', konu: 'Pinler ve INPUT_PULLUP', dosya: 'Adim2_Kod_B01.ino',
+    kod: [
+      '{{p1}} int LED_YESIL   = 8;    // 1. LED: lamba anahtari (ac / kapa)',
+      'const int LED_SARI    = 9;    // 2. LED: buzdolabi isigi (ters mantik)',
+      'const int LED_KIRMIZI = 10;   // 3. LED: kapi zili (basili tutunca yanik)',
+      '',
+      'const int BTN_YESIL   = 2;    // 1. buton (INPUT_PULLUP: basinca LOW)',
+      'const int BTN_SARI    = 3;    // 2. buton',
+      'const int BTN_KIRMIZI = 4;    // 3. buton',
+      '',
+      'bool yesilAcik = false;       // yesil LED su an yanik mi?',
+      'int  onceki    = HIGH;        // 1. butonun bir onceki durumu',
+      '',
+      'void setup() {',
+      '  {{p2}}(LED_YESIL, {{p3}});',
+      '  pinMode(LED_SARI, OUTPUT);',
+      '  pinMode(LED_KIRMIZI, OUTPUT);',
+      '',
+      '  pinMode(BTN_YESIL, {{p4}});',
+      '  pinMode({{p5}}, INPUT_PULLUP);',
+      '  pinMode(BTN_KIRMIZI, INPUT_PULLUP);',
+      '}',
+      '',
+      'void loop() {',
+      '  int simdi = digitalRead(BTN_YESIL);',
+      '  if (onceki == HIGH && simdi == LOW) {',
+      '    yesilAcik = !yesilAcik;',
+      '  }',
+      '  onceki = simdi;',
+      '  digitalWrite(LED_YESIL, yesilAcik);',
+      '',
+      '  if (digitalRead(BTN_SARI) == HIGH) {',
+      '    digitalWrite(LED_SARI, HIGH);',
+      '  } else {',
+      '    digitalWrite(LED_SARI, LOW);',
+      '  }',
+      '',
+      '  if (digitalRead(BTN_KIRMIZI) == LOW) {',
+      '    digitalWrite(LED_KIRMIZI, HIGH);',
+      '  } else {',
+      '    digitalWrite(LED_KIRMIZI, LOW);',
+      '  }',
+      '',
+      '  delay(30);',
+      '}'
+    ],
+    bosluk: {
+      p1: {c: 'const', k: 'type', n: 'Pin numaraları program boyunca değişmez: const = sabit.'},
+      p2: {c: 'pinMode', k: 'fn', n: 'pinMode, bir pinin giriş mi çıkış mı olacağını belirler.'},
+      p3: {c: 'OUTPUT', k: 'pin', n: 'LED dışarıya akım verir, yani ÇIKIŞ (OUTPUT) pinidir.'},
+      p4: {c: 'INPUT_PULLUP', k: 'pin', n: 'Dahili pull-up direnci açar: buton serbestken HIGH, basılınca LOW okur. Harici direnç gerekmez.'},
+      p5: {c: 'BTN_SARI', k: 'pin', n: '2. butonun adı. Pin numarası yerine isim yazınca kod okunur olur.'}
+    },
+    yanlis: [['INPUT','pin'],['HIGH','num'],['digitalWrite','fn'],['LED_SARI','pin']],
+    deney: {tip: 'b01'}
+  }, {
+    ad: 'Temel 3', konu: 'Buzdolabı ve Kapı Zili (HIGH / LOW)', dosya: 'Adim2_Kod_B01.ino',
+    kod: [
+      'const int LED_YESIL   = 8;    // 1. LED: lamba anahtari (ac / kapa)',
+      'const int LED_SARI    = 9;    // 2. LED: buzdolabi isigi (ters mantik)',
+      'const int LED_KIRMIZI = 10;   // 3. LED: kapi zili (basili tutunca yanik)',
+      '',
+      'const int BTN_YESIL   = 2;    // 1. buton (INPUT_PULLUP: basinca LOW)',
+      'const int BTN_SARI    = 3;    // 2. buton',
+      'const int BTN_KIRMIZI = 4;    // 3. buton',
+      '',
+      'bool yesilAcik = false;       // yesil LED su an yanik mi?',
+      'int  onceki    = HIGH;        // 1. butonun bir onceki durumu',
+      '',
+      'void setup() {',
+      '  pinMode(LED_YESIL, OUTPUT);',
+      '  pinMode(LED_SARI, OUTPUT);',
+      '  pinMode(LED_KIRMIZI, OUTPUT);',
+      '',
+      '  pinMode(BTN_YESIL, INPUT_PULLUP);',
+      '  pinMode(BTN_SARI, INPUT_PULLUP);',
+      '  pinMode(BTN_KIRMIZI, INPUT_PULLUP);',
+      '}',
+      '',
+      'void loop() {',
+      '  int simdi = digitalRead(BTN_YESIL);',
+      '  if (onceki == HIGH && simdi == LOW) {',
+      '    yesilAcik = !yesilAcik;',
+      '  }',
+      '  onceki = simdi;',
+      '  digitalWrite(LED_YESIL, yesilAcik);',
+      '',
+      '  if ({{k1}}(BTN_SARI) == {{k2}}) {',
+      '    {{k3}}(LED_SARI, HIGH);',
+      '  } {{k4}} {',
+      '    digitalWrite(LED_SARI, LOW);',
+      '  }',
+      '',
+      '  if (digitalRead(BTN_KIRMIZI) == {{k5}}) {',
+      '    digitalWrite(LED_KIRMIZI, HIGH);',
+      '  } else {',
+      '    digitalWrite(LED_KIRMIZI, {{k6}});',
+      '  }',
+      '',
+      '  delay(30);',
+      '}'
+    ],
+    bosluk: {
+      k1: {c: 'digitalRead', k: 'fn', n: 'Butonun basılı olup olmadığını (HIGH ya da LOW) okur.'},
+      k2: {c: 'HIGH', k: 'num', n: 'Buzdolabı ışığı: buton SERBESTKEN (HIGH) Sarı LED yanar; basınca söner.'},
+      k3: {c: 'digitalWrite', k: 'fn', n: 'LED pinine 5 V (HIGH) ya da 0 V (LOW) verir.'},
+      k4: {c: 'else', k: 'fn', n: '"Değilse": butona basıldıysa Sarı LED söndürülür.'},
+      k5: {c: 'LOW', k: 'num', n: 'Kapı zili: INPUT_PULLUP yüzünden butona BASILINCA pin LOW olur ve Kırmızı LED yanar.'},
+      k6: {c: 'LOW', k: 'num', n: 'Buton bırakılınca Kırmızı LED söner (0 V = LOW).'}
+    },
+    yanlis: [['analogRead','fn'],['OUTPUT','pin'],['while','fn'],['=','op']],
+    deney: {tip: 'b01'}
+  }, {
+    ad: 'Temel 4', konu: 'Lamba Anahtarı: bool, && ve !', dosya: 'Adim2_Kod_B01.ino',
+    kod: [
+      'const int LED_YESIL   = 8;    // 1. LED: lamba anahtari (ac / kapa)',
+      'const int LED_SARI    = 9;    // 2. LED: buzdolabi isigi (ters mantik)',
+      'const int LED_KIRMIZI = 10;   // 3. LED: kapi zili (basili tutunca yanik)',
+      '',
+      'const int BTN_YESIL   = 2;    // 1. buton (INPUT_PULLUP: basinca LOW)',
+      'const int BTN_SARI    = 3;    // 2. buton',
+      'const int BTN_KIRMIZI = 4;    // 3. buton',
+      '',
+      '{{l1}} yesilAcik = {{l2}};       // yesil LED su an yanik mi?',
+      'int  onceki    = HIGH;        // 1. butonun bir onceki durumu',
+      '',
+      'void setup() {',
+      '  pinMode(LED_YESIL, OUTPUT);',
+      '  pinMode(LED_SARI, OUTPUT);',
+      '  pinMode(LED_KIRMIZI, OUTPUT);',
+      '',
+      '  pinMode(BTN_YESIL, INPUT_PULLUP);',
+      '  pinMode(BTN_SARI, INPUT_PULLUP);',
+      '  pinMode(BTN_KIRMIZI, INPUT_PULLUP);',
+      '}',
+      '',
+      'void loop() {',
+      '  int simdi = digitalRead(BTN_YESIL);',
+      '  if (onceki == HIGH {{l3}} simdi == LOW) {',
+      '    yesilAcik = {{l4}}yesilAcik;',
+      '  }',
+      '  onceki = {{l5}};',
+      '  digitalWrite(LED_YESIL, {{l6}});',
+      '',
+      '  if (digitalRead(BTN_SARI) == HIGH) {',
+      '    digitalWrite(LED_SARI, HIGH);',
+      '  } else {',
+      '    digitalWrite(LED_SARI, LOW);',
+      '  }',
+      '',
+      '  if (digitalRead(BTN_KIRMIZI) == LOW) {',
+      '    digitalWrite(LED_KIRMIZI, HIGH);',
+      '  } else {',
+      '    digitalWrite(LED_KIRMIZI, LOW);',
+      '  }',
+      '',
+      '  delay(30);',
+      '}'
+    ],
+    bosluk: {
+      l1: {c: 'bool', k: 'type', n: 'bool sadece iki değer tutar: true (yanık) ya da false (sönük).'},
+      l2: {c: 'false', k: 'num', n: 'Kart açıldığında Yeşil LED sönük başlar.'},
+      l3: {c: '&&', k: 'op', n: '"VE": az önce serbestti (HIGH) VE şimdi basıldı (LOW) → yalnızca basma anını yakalar.'},
+      l4: {c: '!', k: 'op', n: '"DEĞİL": true ise false, false ise true yapar. Lamba anahtarının sırrı bu işaret!'},
+      l5: {c: 'simdi', k: 'num', n: 'Şimdiki durumu sakla ki bir sonraki turda "önceki" ile karşılaştırabilelim.'},
+      l6: {c: 'yesilAcik', k: 'num', n: 'Arduino\'da true = HIGH, false = LOW: hafızadaki durumu doğrudan LED\'e yazarız.'}
+    },
+    yanlis: [['||','op'],['true','num'],['=','op'],['onceki','num']],
+    deney: {tip: 'b01'}
+  }, {
+    ad: 'Usta', konu: 'Hepsi bir arada: 8 boşluk', dosya: 'Adim2_Kod_B01.ino',
+    kod: [
+      'const int LED_YESIL   = 8;    // 1. LED: lamba anahtari (ac / kapa)',
+      'const int LED_SARI    = 9;    // 2. LED: buzdolabi isigi (ters mantik)',
+      'const int LED_KIRMIZI = 10;   // 3. LED: kapi zili (basili tutunca yanik)',
+      '',
+      'const int BTN_YESIL   = 2;    // 1. buton (INPUT_PULLUP: basinca LOW)',
+      'const int BTN_SARI    = 3;    // 2. buton',
+      'const int BTN_KIRMIZI = 4;    // 3. buton',
+      '',
+      '{{u1}} yesilAcik = false;       // yesil LED su an yanik mi?',
+      'int  onceki    = HIGH;        // 1. butonun bir onceki durumu',
+      '',
+      'void setup() {',
+      '  pinMode(LED_YESIL, {{u2}});',
+      '  pinMode(LED_SARI, OUTPUT);',
+      '  pinMode(LED_KIRMIZI, OUTPUT);',
+      '',
+      '  pinMode(BTN_YESIL, {{u3}});',
+      '  pinMode(BTN_SARI, INPUT_PULLUP);',
+      '  pinMode(BTN_KIRMIZI, INPUT_PULLUP);',
+      '}',
+      '',
+      'void loop() {',
+      '  int simdi = {{u4}}(BTN_YESIL);',
+      '  if (onceki == HIGH {{u5}} simdi == LOW) {',
+      '    yesilAcik = {{u6}}yesilAcik;',
+      '  }',
+      '  onceki = simdi;',
+      '  digitalWrite(LED_YESIL, yesilAcik);',
+      '',
+      '  if (digitalRead(BTN_SARI) == {{u7}}) {',
+      '    digitalWrite(LED_SARI, HIGH);',
+      '  } else {',
+      '    digitalWrite(LED_SARI, LOW);',
+      '  }',
+      '',
+      '  if (digitalRead(BTN_KIRMIZI) == LOW) {',
+      '    digitalWrite(LED_KIRMIZI, HIGH);',
+      '  } else {',
+      '    digitalWrite(LED_KIRMIZI, LOW);',
+      '  }',
+      '',
+      '  {{u8}}(30);',
+      '}'
+    ],
+    bosluk: {
+      u1: {c: 'bool', k: 'type', n: 'Yanık / sönük bilgisini tutan mantıksal kutu.'},
+      u2: {c: 'OUTPUT', k: 'pin', n: 'LED pini çıkıştır.'},
+      u3: {c: 'INPUT_PULLUP', k: 'pin', n: 'Dahili pull-up direnciyle giriş: serbestken HIGH, basılınca LOW.'},
+      u4: {c: 'digitalRead', k: 'fn', n: '1. butonun o anki durumunu okur.'},
+      u5: {c: '&&', k: 'op', n: 'İki koşul birlikte sağlanmalı: önce HIGH, şimdi LOW.'},
+      u6: {c: '!', k: 'op', n: 'Durumu tersine çevirir: açıksa kapatır, kapalıysa açar.'},
+      u7: {c: 'HIGH', k: 'num', n: 'Sarı LED basılı DEĞİLKEN (HIGH) yanar.'},
+      u8: {c: 'delay', k: 'fn', n: '30 ms bekle: butonun mekanik sıçramasını (debounce) temizler.'}
+    },
+    yanlis: [['INPUT','pin'],['||','op'],['LOW','num'],['analogRead','fn']],
+    deney: {tip: 'b01'}
+  }]
 }];
 
 /* ============================================================ */
 const $ = s => document.querySelector(s);
-let P = PROJELER[0], S = null, sevNo = 0;
+const urlDers = new URLSearchParams(location.search).get('ders');
+let P = PROJELER.find(p => p.id === urlDers) || PROJELER[PROJELER.length - 1];
+let S = null, sevNo = 0;
 let durum = null;               // oyun durumu
 let secili = null;              // dokun-yerleştir için seçili parça
 let sesAcik = true;
@@ -485,7 +813,7 @@ function renk(t){
     if(num) return '<span class="c-num">'+num+'</span>';
     if(KW.has(id)) return '<span class="c-kw">'+id+'</span>';
     if(TY.has(id)) return '<span class="c-ty">'+id+'</span>';
-    if(/^(HIGH|LOW|A\d)$/.test(id)) return '<span class="c-num">'+id+'</span>';
+    if(/^(HIGH|LOW|OUTPUT|INPUT|INPUT_PULLUP|true|false|A\d)$/.test(id)) return '<span class="c-num">'+id+'</span>';
     return id;
   });
   if(yorum) out += '<span class="c-com">'+esc(yorum)+'</span>';
@@ -503,9 +831,21 @@ function seviyeButonlari(){
   });
 }
 
+function dersSeciciKur(){
+  const sel = $('#dersSec');
+  sel.innerHTML = PROJELER.map(p => `<option value="${p.id}">${p.id.toUpperCase()} · ${p.ad}</option>`).join('');
+  sel.value = P.id;
+  sel.onchange = () => {
+    sesKapat(); clearTimeout(simRaf); $('#deneyPerde').classList.remove('acik');
+    P = PROJELER.find(p => p.id === sel.value) || PROJELER[0];
+    sevNo = 0; kur();
+  };
+}
+
 function kur(){
   S = P.seviyeler[sevNo];
   $('#projNo').textContent = P.no; $('#projAd').textContent = P.ad;
+  $('#pinBilgi').textContent = P.pinBilgi || '';
   $('#dosya').textContent = S.dosya; $('#yol').textContent = S.konu;
   seviyeButonlari();
   durum = {puan:0, seri:0, dogru:0, yanlis:0, toplam:Object.keys(S.bosluk).length, basla:null, bitti:false};
@@ -689,8 +1029,42 @@ function simAdim(){
   if(osc){ if(r.hz > 0) osc.frequency.setTargetAtTime(r.hz, AC.currentTime, .015); oscGain.gain.setTargetAtTime(r.hz > 0 ? .05 : 0, AC.currentTime, .015); }
   simRaf = setTimeout(simAdim, 15);
 }
+/* ---------- B01 simülasyonu (3 Buton, 3 LED · Pointer Events) ---------- */
+const b01Sim = {yesilAcik: false, basiliY: false, basiliS: false, basiliK: false};
+function b01Ciz(){
+  $('#simLedY').classList.toggle('yan', b01Sim.yesilAcik);
+  $('#simLedS').classList.toggle('yan', !b01Sim.basiliS);
+  $('#simLedK').classList.toggle('yan', b01Sim.basiliK);
+  $('#simDurY').textContent = 'yesilAcik = ' + b01Sim.yesilAcik;
+  $('#simDurS').textContent = 'BTN_SARI = ' + (b01Sim.basiliS ? 'LOW' : 'HIGH');
+  $('#simDurK').textContent = 'BTN_KIRMIZI = ' + (b01Sim.basiliK ? 'LOW' : 'HIGH');
+  $('#simBtnY').classList.toggle('basili', b01Sim.basiliY);
+  $('#simBtnS').classList.toggle('basili', b01Sim.basiliS);
+  $('#simBtnK').classList.toggle('basili', b01Sim.basiliK);
+}
+function b01ButonBagla(id, onBas, onBirak){
+  const el = $(id);
+  el.addEventListener('pointerdown', e => { e.preventDefault(); ac(); try { el.setPointerCapture(e.pointerId); } catch (err) {} onBas(); b01Ciz(); });
+  const birak = () => { onBirak(); b01Ciz(); };
+  el.addEventListener('pointerup', birak);
+  el.addEventListener('pointercancel', birak);
+}
+b01ButonBagla('#simBtnY', () => { if(!b01Sim.basiliY){ b01Sim.basiliY = true; b01Sim.yesilAcik = !b01Sim.yesilAcik; bip([b01Sim.yesilAcik ? 880 : 440], 'triangle', .07, .1); } }, () => { b01Sim.basiliY = false; });
+b01ButonBagla('#simBtnS', () => { b01Sim.basiliS = true; }, () => { b01Sim.basiliS = false; });
+b01ButonBagla('#simBtnK', () => { b01Sim.basiliK = true; }, () => { b01Sim.basiliK = false; });
+
 $('#deneBtn').onclick = () => {
-  const D = S.deney; simYum = +$('#isik').value;
+  const D = S.deney;
+  if(D.tip === 'b01'){
+    sesKapat(); clearTimeout(simRaf);
+    b01Sim.yesilAcik = false; b01Sim.basiliY = b01Sim.basiliS = b01Sim.basiliK = false; b01Ciz();
+    $('#deneyAlt').textContent = 'Butonlara bas ya da basılı tut: her rengin farklı davranışını canlı gör.';
+    $('#deneyS01').classList.add('gizli'); $('#deneyB01').classList.remove('gizli'); $('#calBtn').classList.add('gizli');
+    $('#deneyPerde').classList.add('acik'); return;
+  }
+  $('#deneyAlt').textContent = 'Kaydırıcı LDR\'ye düşen ışık. Elini sensörün üstüne getirmiş gibi sola çek.';
+  $('#deneyS01').classList.remove('gizli'); $('#deneyB01').classList.add('gizli'); $('#calBtn').classList.remove('gizli');
+  simYum = +$('#isik').value;
   $('#formul').textContent = D.alarm
     ? `isik < ${D.esik} ise tone(BUZZER, ${D.hz}), değilse noTone(BUZZER)   (0 Hz = sessiz)`
     : D.yumusak
@@ -711,7 +1085,7 @@ $('#calBtn').onclick = () => {
 $('#deneKapat').onclick = () => { sesKapat(); clearTimeout(simRaf); $('#deneyPerde').classList.remove('acik'); };
 
 document.addEventListener('contextmenu', e => e.preventDefault());
-sesIkon(); kur();
+dersSeciciKur(); sesIkon(); kur();
 </script>
 </body>
 </html>
