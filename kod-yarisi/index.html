@@ -282,17 +282,6 @@ function surukleOlaylari(p) {
 }
 function karistir(a, tohum) { let s = tohum % 2147483647 || 1; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function renk(t) {
-  let yorum = '', i = t.indexOf('//'); if (i >= 0) { yorum = t.slice(i); t = t.slice(0, i); }
-  const KW = /^(const|void|if|else|while|for|return|int|float|bool|unsigned|long)$/;
-  let out = esc(t).replace(/\b([A-Za-z_]\w*)\b(?=\s*\()|\b(\d+)\b|\b([A-Za-z_]\w*)\b/g, (m, fn, num, id) => {
-    if (fn) return KW.test(fn) ? '<span class="c-kw">' + fn + '</span>' : '<span class="c-fn">' + fn + '</span>';
-    if (num) return '<span class="c-num">' + num + '</span>';
-    if (KW.test(id)) return '<span class="c-kw">' + id + '</span>';
-    if (/^(HIGH|LOW|OUTPUT|INPUT|INPUT_PULLUP|true|false|A\d)$/.test(id)) return '<span class="c-num">' + id + '</span>';
-    return id; });
-  return out + (yorum ? '<span class="c-com">' + esc(yorum) + '</span>' : '');
-}
 function slotEl(id) { return document.querySelector('.slot[data-id="' + id + '"]'); }
 function yerlestirGoster(id, c, dogru) {
   const s = slotEl(id); s.textContent = c; s.classList.remove('ok', 'bad', 'aktif'); void s.offsetWidth;
@@ -327,7 +316,7 @@ function parcaya(p) {
     tur.kay.dogru[id] = true; yerlestirGoster(id, c, true);
     mesajYaz('ok', 'Doğru: ' + c, b.neden); titret(30);
   } else {
-    tur.kay.yanlis++; tur.kay.yanlisYer[id] = c; yerlestirGoster(id, c, false);
+    tur.kay.yanlis++; tur.kay.yanlisYer[id] = c; yerlestirGoster(id, c, false); yanlisGonder(id, c);
     mesajYaz('bad', 'İpucu', b.ipucu + ' Kırmızı parçaya dokunup geri al.'); titret([60, 40, 60]);
   }
   if (ilerle()) return;
@@ -390,13 +379,8 @@ function ilerle() {                                   // doğru adımdan sonra: 
   return false;
 }
 function yanlisSay() { tur.kay.yanlis++; kaydet(); ilerlemeGonder(); titret([60, 40, 60]); }
+function yanlisGonder(adim, secim) { ag && ag.gonder({t: 'yanlis', id: ben.id, tur: tur.m.tur, adim, secim}); }
 function tohum(ek) { return tur.m.tur * 7919 + ben.id.charCodeAt(0) + (ek || 0) * 104729; }
-/* Bir satırın kod kısmını değiştirip yorumunu yerinde bırakır */
-function satirDegis(asil, yeni) {
-  const i = asil.indexOf('//');
-  if (i < 0) return yeni;
-  return (yeni.length < i ? yeni.padEnd(i) : yeni + '   ') + asil.slice(i);
-}
 
 /* ================= SATIRLARI SIRALA ================= */
 function siralaKur() {
@@ -436,6 +420,9 @@ function siraSec(i, b) {
   const yer = bekleyen.includes(c) ? c : bekleyen.find(s => metin(s) === metin(c));
   if (yer == null) {
     yanlisSay(); b.classList.remove('titre'); void b.offsetWidth; b.classList.add('titre');
+    const kalan = siraSatirlari(tur.sv, kod).filter(s => !kay.dizi.includes(s));
+    const hedef = kalan.includes(c) ? c : (kalan.find(s => metin(s) === metin(c)) ?? c);
+    yanlisGonder(kay.dizi.length, hedef);
     mesajYaz('bad', 'İpucu', (tur.sv.ipucu || {})[bekleyen[0]] || 'Sıradaki satır bu değil.');
     return;
   }
@@ -469,7 +456,7 @@ function hataSatir(i, r) {
     mesajYaz('ok', 'Buldun! Satır ' + (i + 1), 'Şimdi aşağıdan doğrusunu seç.');
     hataSecenekler();
   } else {
-    yanlisSay(); r.classList.remove('yanlis-satir'); void r.offsetWidth; r.classList.add('yanlis-satir');
+    yanlisSay(); yanlisGonder(adimTamam(), 'satir:' + i); r.classList.remove('yanlis-satir'); void r.offsetWidth; r.classList.add('yanlis-satir');
     mesajYaz('bad', 'Bu satır doğru · İpucu', so.ipucu);
   }
 }
@@ -492,7 +479,7 @@ function hataDuzelt(b) {
     mesajYaz('ok', 'Düzelttin!', so.neden);
     if (!ilerle()) setTimeout(() => { if (tur && tur.kay === kay) hataSoru(); }, 2200);
   } else {
-    yanlisSay(); ((kay.elendi = kay.elendi || {})[q] = kay.elendi[q] || []).push(o); kaydet();
+    yanlisSay(); yanlisGonder(q, o); ((kay.elendi = kay.elendi || {})[q] = kay.elendi[q] || []).push(o); kaydet();
     b.classList.add('elendi');
     mesajYaz('bad', 'Bu da hatalı', 'Belirtiyi tekrar oku: ' + so.belirti);
   }
@@ -527,7 +514,8 @@ function tahminSec(b) {
     mesajYaz('ok', 'Doğru!', so.neden);
     if (!ilerle()) setTimeout(() => { if (tur && tur.kay === kay) tahminSoru(); }, 2600);
   } else {
-    yanlisSay(); ((kay.elendi = kay.elendi || {})[q] = kay.elendi[q] || []).push(o); kaydet();
+    yanlisSay(); const idx = so.secenek.indexOf(o); if (idx >= 1) yanlisGonder(q, idx);
+    ((kay.elendi = kay.elendi || {})[q] = kay.elendi[q] || []).push(o); kaydet();
     b.classList.add('elendi');
     mesajYaz('bad', 'İpucu', so.ipucu);
   }

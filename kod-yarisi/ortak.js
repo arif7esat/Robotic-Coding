@@ -666,3 +666,356 @@ const gecerliId = id => typeof id === 'string' && /^[a-z0-9]{1,12}$/.test(id);
 // sadece harf, rakam, boşluk ve . ' - kalır (görünmez/ters yön karakterleri atılır), en fazla 16 karakter
 const temizAd = ad => Array.from(String(ad ?? '').normalize('NFC').replace(/[^\p{L}\p{N} .'-]/gu, '').replace(/\s+/g, ' ').trim()).slice(0, 16).join('').trim();
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+/* Ortak sözdizimi renklendirme (HTML entity'leri korur) ve satır değiştirme */
+function renk(t) {
+  let yorum = '', i = t.indexOf('//'); if (i >= 0) { yorum = t.slice(i); t = t.slice(0, i); }
+  const KW = /^(const|void|if|else|while|for|return|int|float|bool|unsigned|long)$/;
+  let out = esc(t).replace(/&(?:#\d+|[a-z]+);|\b([A-Za-z_]\w*)\b(?=\s*\()|\b(\d+)\b|\b([A-Za-z_]\w*)\b/g, (m, fn, num, id) => {
+    if (!fn && !num && !id) return m;
+    if (fn) return KW.test(fn) ? '<span class="c-kw">' + fn + '</span>' : '<span class="c-fn">' + fn + '</span>';
+    if (num) return '<span class="c-num">' + num + '</span>';
+    if (KW.test(id)) return '<span class="c-kw">' + id + '</span>';
+    if (/^(HIGH|LOW|OUTPUT|INPUT|INPUT_PULLUP|true|false|A\d)$/.test(id)) return '<span class="c-num">' + id + '</span>';
+    return id;
+  });
+  return out + (yorum ? '<span class="c-com">' + esc(yorum) + '</span>' : '');
+}
+function satirDegis(asil, yeni) {
+  const i = asil.indexOf('//');
+  if (i < 0) return yeni;
+  return (yeni.length < i ? yeni.padEnd(i) : yeni + '   ') + asil.slice(i);
+}
+
+/* ================================================================
+   TAHTA İNCELEME: "Neden yanlış?" açıklamaları ve doğrulama
+   ================================================================ */
+const PARCA_NEDEN = {
+  ':': 'İki nokta (:) Arduino\'da komut bitirmez; derleyici hata verir. Komutlar noktalı virgül (;) ile biter.',
+  '[': 'Köşeli parantez ([) dizi içindir; fonksiyon veya if gövdesi süslü parantez ({ }) ile açılır.',
+  'main': 'Arduino programında başlangıç fonksiyonu main değil, setup ve loop\'tur.',
+  'start': 'Arduino\'da start diye bir fonksiyon yok; açılışta bir kez çalışan fonksiyonun adı setup\'tır.',
+  '==': 'Çift eşittir (==) "eşit mi?" diye soru sorar; kutuya değer koymaz. Değer koymak için tek = gerekir.',
+  '=': 'Tek eşittir (=) değer koyar; soru sormaz. Karşılaştırma için == gerekir.',
+  'bool': 'bool sadece true veya false tutar; 0–1023 gibi tam sayıları tutamaz.',
+  'void': 'void "boş" demektir; değişken türü olarak kullanılmaz, sadece değer döndürmeyen fonksiyonlarda yazılır.',
+  '"isik"': 'Tırnak içindeki "isik" bir yazıdır, değişkenin içindeki sayı değildir.',
+  'digitalRead': 'digitalRead sadece HIGH (1) ya da LOW (0) okur; analog (0–1023) ölçüm yapmaz ve pine çıkış yazmaz.',
+  'analogRead': 'analogRead analog pinlerde (A0–A5) 0–1023 arası değer ölçer; dijital okuma veya çıkış komutu değildir.',
+  'A3': 'A3 bu devrede bağlı değil; LDR A0\'da, buzzer A5\'tedir.',
+  '13': '13 numaralı pin karttaki dahili LED\'dir; bu devrede boşta.',
+  'A0': 'A0 bu devrede kullanılmıyor ya da başka parçaya ait.',
+  'A5': 'A5 buzzer\'ın pinidir; ışık sensörü (LDR) A0\'dadır.',
+  'BUZZER': 'BUZZER ses çıkaran pindir; ışık ölçmek için LDR_PIN okunmalıdır.',
+  'LDR_PIN': 'LDR_PIN ışık sensörünün pinidir; ses çıkarmak veya susturmak için BUZZER gerekir.',
+  '<': '< "küçük mü?" diye sorar; koşulu tam tersine çevirir.',
+  '>': '> "büyük mü?" diye sorar; burada aranan işlem veya yön bu değil.',
+  'while': 'while koşul doğru kaldıkça döngüde bekler; tek seferlik karar için if gerekir.',
+  'then': 'Arduino (C++) dilinde "then" kelimesi yoktur; if koşulundan sonra doğrudan { açılır.',
+  'tone': 'tone sesi başlatır; sesi kesmek için noTone gerekir.',
+  'noTone': 'noTone sesi susturur; ses çıkarmak için tone gerekir.',
+  'analogWrite': 'analogWrite PWM (parlaklık/hız) üretir; belirli frekansta nota/ses için tone kullanılır.',
+  '1': '1 Hz insan kulağının duyamayacağı kadar düşüktür (saniyede 1 tık); duyulabilir ses için 1000 Hz gerekir.',
+  '*': '* çarpma işlemidir: ortam * 2 eşiği ışıktan büyük yapar, ses hiç çıkmaz.',
+  '/': '/ bölme işlemidir.',
+  'setup': 'setup sadece kart açılınca 1 kez çalışır; sürekli tekrar eden fonksiyon loop\'tur.',
+  'loop': 'loop sürekli tekrar eder; açılışta 1 kez çalışan hazırlık fonksiyonu setup\'tır.',
+  '{': 'Açılan süslü parantez ({) blok başlatır; bloğu bitirmek için kapanan } gerekir.',
+  '}': 'Kapanan süslü parantez (}) bloğu bitirir; blok açmak için { gerekir.',
+  ';': 'Noktalı virgül (;) komut sonuna konur.',
+  'const': 'const "sabit" demektir; burada gereken kelime bu değil.',
+  'int': 'int tam sayı türüdür.',
+  'ortam': 'ortam açılıştaki ortam ışığını tutar; o anki ışık isik değişkenindedir.',
+  'isik': 'isik o anki ölçümü tutar; açılış ışığı ortam değişkenindedir.',
+  '2': '2 burada aranan sayı değil.',
+  '1000': '1000 Hz buzzer frekansıdır.',
+  '50': '50 ms bekleme süresidir.',
+  '30': '30 ms buton sıçrama (debounce) beklemesidir.',
+  '10': '10 Kırmızı LED\'in pinidir.',
+  'delay': 'delay programı bekletir.',
+  'else': 'else "değilse" dalını açar.',
+  'if': 'if "eğer" koşulunu başlatır.',
+  'INPUT': 'INPUT pini giriş yapar ama dahili pull-up direncini açmaz! Dirençsiz butonda pin havada kalır, parazit okur.',
+  'OUTPUT': 'OUTPUT pini çıkış yapar. Buton pini asla OUTPUT yapılmaz (basınca kısa devre olur!).',
+  'INPUT_PULLUP': 'INPUT_PULLUP buton gibi girişler içindir; LED\'ler OUTPUT (çıkış) olmalıdır.',
+  'HIGH': 'HIGH 5 V demektir; INPUT_PULLUP\'ta buton serbestken HIGH, basılınca LOW olur.',
+  'LOW': 'LOW 0 V demektir; INPUT_PULLUP\'ta butona basılınca LOW, serbestken HIGH olur.',
+  'digitalWrite': 'digitalWrite pine çıkış yazar; pinden değer okumak için digitalRead gerekir.',
+  'pinMode': 'pinMode setup içinde pinin giriş/çıkış modunu ayarlar.',
+  'LED_SARI': 'LED_SARI Sarı LED\'in pinidir; buton ayarı için BTN_SARI gerekir.',
+  'BTN_SARI': 'BTN_SARI 2. butonun pinidir.',
+  '||': '|| "VEYA" demektir: iki koşuldan biri doğru olsa yeter. Basma anını yakalamak için ikisi de doğru (&&) olmalıdır.',
+  '&&': '&& "VE" demektir: iki koşulun aynı anda doğru olmasını ister.',
+  '!': '! "DEĞİL" demektir: true\'yu false, false\'u true yapar.',
+  'true': 'true "doğru / yanık" demektir; Yeşil LED açılışta sönük (false) başlamalıdır.',
+  'false': 'false "yanlış / sönük" demektir.',
+  'onceki': 'onceki bir önceki turdaki buton durumudur; yeni turda şimdiki durum (simdi) kaydedilmelidir.',
+  'simdi': 'simdi 1. butonun o anki durumudur.',
+  'yesilAcik': 'yesilAcik Yeşil LED\'in yanık/sönük hafızasıdır.'
+};
+
+/* Hata avı: her sorudaki 3 yanlış düzeltmenin "neden yanlış?" açıklamaları */
+const HATA_SECENEK_NEDEN = {
+  s01: {
+    9: [ // Yazım hataları (seviye 10 -> indeks 9)
+      { 'delay(50):': 'İki nokta (:) komut bitirmez; C++/Arduino\'da her komut noktalı virgül (;) ile biter.',
+        'delay(50),': 'Virgül (,) komut bitirmez; parametreleri ayırmak için kullanılır.',
+        'delay 50;': 'Fonksiyon çağrısında parametre mutlaka parantez içine yazılır: delay(50);.' },
+      { 'int ortam = AnalogRead(LDR_PIN);': 'Arduino büyük-küçük harfe duyarlıdır: baş harfi küçük, R büyük olmalı (analogRead).',
+        'int ortam = analog_read(LDR_PIN);': 'Arduino\'da alt çizgili analog_read diye bir fonksiyon yok; doğru yazım analogRead.',
+        'int ortam = analogread(A0);': 'A0 yazmak hatayı çözmez; fonksiyon adında r hâlâ küçük olduğu için derleyici tanımaz.' },
+      { 'void Setup() {': 'Setup büyük S ile yazılınca Arduino bunu başlangıç fonksiyonu olarak tanımaz; küçük harfle setup olmalı.',
+        'Void setup {': 'Hem Void büyük harfli hem de fonksiyon parantezleri () eksik: derlenmez.',
+        'void setup[] {': 'Fonksiyon parametreleri köşeli parantezle [] değil, normal parantezle () yazılır.' }
+    ],
+    10: [ // Mantık hataları (seviye 11 -> indeks 10)
+      { 'if (isik = esik) {': 'Tek = karşılaştırma yapmaz, esik değerini isik\'e yazar; karar bozulur.',
+        'if (isik == esik) {': '== sadece ışık eşiğe TAM eşitse (ör. tam 400) öter; 401 veya 600 olunca susar.',
+        'if (isik < esik + 1) {': 'İşaret hâlâ < (küçüktür); karanlıkta ötmeye devam eder.' },
+      { 'esik = ortam + 2;': 'Eşik ortam ışığından bile büyük olur (ör. 802); normal odada ışık 802\'yi geçemez, ses çıkmaz.',
+        'esik = ortam;': 'Eşik ortam ışığına eşit olur; ışık en ufak dalgalanmada sürekli kesilip gelir.',
+        'esik = 2 / ortam;': 'Tam sayı bölmesinde 2 / 800 = 0 çıkar; ışık hep 0\'dan büyük olacağı için ses hiç susmaz.' },
+      { 'noTone(A0);': 'A0 ışık sensörünün (LDR_PIN) pinidir; buzzer A5\'te olduğu için ses yine kesilmez.',
+        'noTone();': 'noTone hangi pindeki sesi susturacağını bilmelidir; parametresiz yazılınca derlenmez.',
+        'delay(BUZZER);': 'delay bekletir, sesi kesmez; üstelik BUZZER bir pin numarasıdır (A5 = 19 ms bekler).' }
+    ],
+    11: [ // Pin ve zaman hataları (seviye 12 -> indeks 11)
+      { 'const int BUZZER  = 5;': '5 dijital pindir, analog sıradaki A5 değildir; buzzer A5\'e takılı olduğu için ses çıkmaz.',
+        'const int BUZZER  = A0;': 'A0\'da LDR (ışık sensörü) var; buzzer A5\'e takılı.',
+        'int BUZZER  = A4;': 'const\'u silmek pini düzeltmez; buzzer hâlâ yanlış pin olan A4\'te kalır.' },
+      { 'delay(50000);': '50000 ms = 50 saniye! Kart neredeyse 1 dakika boyunca ışığa hiç bakmaz.',
+        'delay(-50);': 'delay işaretsiz (pozitif) sayı alır; negatif sayı çok büyük bir pozitif sayıya dönüşüp kartı kilitler.',
+        'delay(500)': 'Sonunda noktalı virgül (;) yok, derlenmez; ayrıca 500 ms (yarım saniye) hâlâ gecikmelidir.' },
+      { 'int isik = digitalRead(LDR_PIN);': 'digitalRead sadece 0 veya 1 verir; ışık seviyesi (0–1023) ölçülemez.',
+        'int isik = analogRead(esik);': 'esik bir pin değil, ışık eşik sayısıdır (ör. 400); analogRead\'e pin adı verilir.',
+        'int isik = LDR_PIN;': 'Bu satır sensörü okumaz; sadece A0 pininin numarasını (14) isik kutusuna yazar.' }
+    ]
+  },
+  b01: {
+    9: [ // Yazım hataları
+      { 'delay(30):': 'İki nokta (:) komut bitirmez; her komut noktalı virgül (;) ile biter.',
+        'delay(30),': 'Virgül (,) komut bitirmez; sadece parametreleri ayırır.',
+        'delay 30;': 'Fonksiyon çağrısında 30 sayısı parantez içinde olmalıdır: delay(30);.' },
+      { 'int simdi = DigitalRead(BTN_YESIL);': 'Büyük D ile DigitalRead tanınmaz; doğru yazım küçük d ve büyük R ile digitalRead.',
+        'int simdi = digital_read(BTN_YESIL);': 'Arduino\'da alt çizgili digital_read fonksiyonu yoktur.',
+        'int simdi = analogRead(BTN_YESIL);': 'BTN_YESIL (pin 2) dijital pindir; analogRead analog pinler (A0–A5) içindir.' },
+      { 'PinMode(LED_YESIL, OUTPUT);': 'Baş harfi küçük olmalı: pinMode.',
+        'pin_mode(LED_YESIL, OUTPUT);': 'Arduino\'da alt çizgili pin_mode yoktur; doğru yazım pinMode.',
+        'pinMode(LED_YESIL, output);': 'OUTPUT sabitinin tamamı BÜYÜK harfle yazılır; küçük harfli output derlenmez.' }
+    ],
+    10: [ // Mantık hataları
+      { 'yesilAcik = false;': 'Her basışta false yaparsa Yeşil LED yine hiç yanmaz.',
+        'yesilAcik == !yesilAcik;': 'Çift == karşılaştırma yapar, değeri değiştirmez; atama için tek = gerekir.',
+        'yesilAcik = HIGH;': 'İlk basışta yanar ama ikinci basışta tekrar söndüremez; aç/kapa için !yesilAcik gerekir.' },
+      { 'if (digitalRead(BTN_KIRMIZI) = LOW) {': 'Tek = fonksiyon sonucuna değer atamaya çalışır; derleyici hata verir.',
+        'if (digitalRead(BTN_KIRMIZI) != LOW) {': 'LOW değilse = HIGH ise demek; yine serbestken yanar, basınca söner.',
+        'if (BTN_KIRMIZI == LOW) {': 'BTN_KIRMIZI pin numarasıdır (4); 4 == 0 hep yanlıştır, pini okumak için digitalRead gerekir.' },
+      { 'onceki = LOW;': 'onceki hep LOW kalırsa onceki == HIGH koşulu bir daha hiç doğru olmaz; LED hiç değişmez.',
+        'simdi = onceki;': 'Ters yöne atama yapılmış; onceki güncellenmediği için sorun devam eder.',
+        'onceki == simdi;': 'Çift == sadece karşılaştırır, onceki\'ye değer koymaz; tek = gerekir.' }
+    ],
+    11: [ // Pin ve pull-up hataları
+      { 'pinMode(BTN_YESIL, OUTPUT);': 'Buton pini asla OUTPUT yapılmaz! Basınca 5 V doğrudan GND\'ye kısa devre olur.',
+        'pinMode(BTN_YESIL, HIGH);': 'pinMode\'un 2. parametresi HIGH değil; INPUT, OUTPUT ya da INPUT_PULLUP olur.',
+        'pinMode(LED_YESIL, INPUT_PULLUP);': 'LED_YESIL bir çıkıştır (OUTPUT); düzeltilmesi gereken pin BTN_YESIL\'dir.' },
+      { 'const int LED_KIRMIZI = 4;': '4 numaralı pin Kırmızı BUTON\'dur; Kırmızı LED 10 numaralı pindedir.',
+        'const int LED_KIRMIZI = A0;': 'A0 bu devrede boşta; Kırmızı LED 10 numaralı dijital pinde.',
+        'int LED_KIRMIZI = 11;': 'const\'u kaldırmak pin numarasını düzeltmez; pin hâlâ 11\'de kalır.' },
+      { 'delay(30000);': '30000 ms = 30 saniye! Kart yarım dakika boyunca butonlara hiç bakmaz.',
+        'delay(-30);': 'delay negatif sayı almaz; çok büyük pozitif sayıya dönüşüp kartı kilitler.',
+        'delay(300)': 'Sonunda noktalı virgül (;) eksik olduğu için derlenmez.' }
+    ]
+  }
+};
+
+/* Ne olur?: her sorudaki 3 yanlış şıkkın (secenek[1], [2], [3]) "neden yanlış?" açıklamaları */
+const TAHMIN_YANLIS_NEDEN = {
+  s01: {
+    12: [ // Kodu oku (seviye 13 -> indeks 12)
+      ['800 ortam ışığının kendisidir; esik = ortam / 2 olduğu için yarıya bölünür.', '1600, 800 * 2 olurdu; kodda çarpma (*) değil bölme (/) var.', '2 bölen sayıdır, sonuç değil; 800 / 2 = 400.'],
+      ['650 > 400 koşulu doğrudur; else (susma) kısmı değil, if (ötme) kısmı çalışır.', 'Karşılaştırma sonucu kartı yeniden başlatmaz; sadece if veya else dalı seçilir.', 'tone(BUZZER, 1000) sabit 1000 Hz üretir; sesi azaltan bir kod yok.'],
+      ['400 > 400 yanlıştır (eşitlik büyük değildir); if çalışmaz, buzzer ötmez.', '400 > 400 geçerli bir karşılaştırmadır; hata vermez, sadece "yanlış" (false) üretir.', 'tone ya 1000 Hz çalar ya da noTone ile tamamen susar; "yarım ses" yoktur.'],
+      ['Sürekli tekrar eden fonksiyon setup değil, loop\'tur.', 'setup ışık değişimini izlemez; sadece kart açılınca 1 kez çalışır.', 'Saniyede ~20 kez çalışan fonksiyon loop\'tur, setup değil.'],
+      ['1 kez çalışan setup\'tır; loop her 50 ms\'de bir tekrar eder.', '50, bekleme süresidir (milisaniye); 1 saniyede 1000 / 50 = 20 tur atar.', '1000 ms 1 saniyedir; her tur 1 ms değil 50 ms sürer.']
+    ],
+    13: [ // Değiştirirsek? (seviye 14 -> indeks 13)
+      ['Frekans (titreşim hızı) artınca ses kalınlaşmaz, tam tersine incelir.', 'tone\'un ikinci parametresi süre değil frekanstır (Hz).', 'Pasif buzzer verilen frekansa göre ses çıkarır; 2000 Hz belirgin biçimde daha incedir.'],
+      ['Eşik düştü (ör. 400 → 200). Işığın 200\'ün altına inmesi daha zordur; daha çok karartmak gerekir.', 'esik sesin şiddetini değil, sadece karanlık/aydınlık sınırını belirler.', 'Eşik yarıdan dörtte bire inince karanlık sayılma eşiği yarı yarıya küçülür.'],
+      ['tone başlattığı sesi delay süresince kesmez; ses sadece 1 saniye boyunca değişime geç tepki verir.', 'delay bekleme süresidir; sesin frekansını (inceliğini) değiştirmez.', 'delay(1000) geçerli bir komuttur; derleme hatası vermez.'],
+      ['Işık eşikten büyükken (aydınlık) isik < esik yanlış olur ve else (noTone) çalışır; hep ötmez.', 'Karanlıkta isik < esik doğru olur ve tone çalışır; yani hiç ötmez değil, karanlıkta öter.', '< geçerli bir karşılaştırma işaretidir; kod hata vermez.'],
+      ['Aydınlıkta tone(BUZZER, 1000) hâlâ çalışıyor; yani ses çıkar, sorun hiç susmamasıdır.', 'Koşul hâlâ isik > esik (aydınlıkta öt); sadece susma komutu silindi.', 'else bloğunun boş kalması C++\'ta sözdizimi hatası değildir; kod derlenir.']
+    ],
+    14: [ // Dedektif (seviye 15 -> indeks 14)
+      ['Eşik açılışta karanlıkta ölçüldüğü için çok düşük kurulur; normal çalışmaz.', 'Elini çekince ışık düşük eşiğin üstüne çıkar ve buzzer sürekli öter.', 'Koşul (>) değişmedi; sadece eşik çok düşük kaldığı için susmaz.'],
+      ['esik sadece setup() içinde 1 kez hesaplanır; loop() içinde kendini güncellemez.', 'Oda yarıdan fazla kararınca isik hep esik\'ten küçük kalır; yani ötmez, susar.', 'Işık azalınca Arduino kapanmaz; sadece else dalı çalışır.'],
+      ['tone sadece analog pinlerde değil, dijital pinlerde (ör. pin 8) de çalışır.', 'Pin numarası değişmek > işaretini değiştirmez; ses ters çalışmaz.', '8 geçerli bir dijital pin numarasıdır; kod hatasız derlenir.'],
+      ['0–255 analogWrite (PWM) aralığıdır; analogRead 10 bit (0–1023) okur.', 'analogRead yüzde (0–100) değil, 1024 basamak (0–1023) verir.', '5 V gerilimdir; analogRead bunu 0–1023 arası tam sayıya çevirir.'],
+      ['5 V gelmezse A0 5 V\'a değil 10 kΩ üzerinden GND\'ye (0 V) bağlı kalır; 1023 değil 0\'a yakın okur.', '5 V kopunca gerilim bölücü üstten beslenemez; ölçüm 0\'a düşer.', 'Kablo çıkması kısa devre yapmaz; devreye ve karta hiçbir zarar gelmez.']
+    ]
+  },
+  b01: {
+    12: [ // Kodu oku
+      ['Sarı LED buton serbestken (HIGH) yanar; yani en az bir LED yanık başlar.', 'Yeşil (false) ve Kırmızı (serbest = HIGH) açılışta sönüktür; hepsi yanmaz.', 'Kırmızı LED kapı zilidir: sadece basılınca (LOW) yanar.'],
+      ['Sadece basılıyken yanan Kırmızı LED\'dir; Yeşil lamba anahtarıdır, bırakınca da yanık kalır.', 'Basma anında onceki == HIGH && simdi == LOW doğru olur ve yesilAcik true olur.', 'Kodda yanıp sönme döngüsü yoktur; sadece 1 kez terslenir.'],
+      ['LED parlaklığı dijital pinle (HIGH/LOW) değişmez; ya tamamen yanar ya tamamen söner.', 'Basılı tutunca else dalı sürekli LOW yazar; yanıp sönmez.', 'Basılınca BTN_SARI LOW olur; HIGH koşulu bozulduğu için Sarı LED söner.'],
+      ['HIGH, buton SERBESTKEN okunan değerdir (dahili pull-up 5 V\'a çeker).', '1023 analogRead\'in en büyük değeridir; digitalRead sadece HIGH veya LOW verir.', 'digitalRead voltaj (5) değil, HIGH (1) veya LOW (0) döndürür.'],
+      ['1 kez çalışan setup\'tır; loop her 30 ms\'de bir tekrar eder.', '1000 / 30 ≈ 33\'tür; 3 olması için delay(333) gerekirdi.', '300 tur için ~3 ms bekleme gerekirdi; 30 ms\'de saniyede ~33 tur atar.']
+    ],
+    13: [ // Değiştirirsek?
+      ['İlk basışta !true → false olur ve Yeşil LED söner; yani sönmez değil, söner.', 'Kenar yakalama (onceki/simdi) ve !yesilAcik duruyor; kapı ziline dönmez.', 'true geçerli bir bool değeridir; kod hatasız derlenir.'],
+      ['Basma anı HIGH→LOW, bırakma anı LOW→HIGH\'dır; tetiklenme anı değişir.', 'Koşul sadece bırakma anında 1 kez doğru olur; sürekli yanıp sönmez.', 'Bırakma anında (LOW→HIGH) normal biçimde çalışır.'],
+      ['Lamba anahtarı için bool hafıza ve kenar yakalama gerekir; burada sadece HIGH/LOW değişti.', 'Serbestken (HIGH) yanar; yani hiç yanmaz değil, basmazsan yanık olur.', 'HIGH geçerli bir sabittir; kod hata vermez.'],
+      ['İlk basışta onceki zaten HIGH olduğu için yanar; sorun basılı tutarken her 30 ms\'de terslenmesidir.', 'onceki sadece 1. buton (Yeşil) için kullanılır; Sarı LED etkilenmez.', 'onceki = simdi; satırını silmek sözdizimi hatası değildir; kod derlenir.'],
+      ['pinMode unutmak kısa devre yapmaz; pin giriş modunda kaldığı için akım çok düşüktür, kart yanmaz.', 'Her LED\'in kendi pinMode satırı vardır; Kırmızı LED etkilenmez.', 'Arduino pinleri varsayılan INPUT başlar; OUTPUT yapılmadan LED normal parlaklıkta yanmaz.']
+    ],
+    14: [ // Dedektif
+      ['Dirençsiz yüksek akım LED\'in ömrünü kısaltır ve yakar; uzatmaz.', '220 Ω olmadan akım 40 mA pin sınırını kolayca aşar; ciddi zarar riski vardır.', 'LED\'in rengi yapıldığı yarıiletkene bağlıdır; direnç rengi değiştirmez.'],
+      ['OUTPUT + HIGH pini GND\'ye bağlamak kısa devredir; hızlı çalışmaz, pine zarar verir.', 'Buton pininin LED parlaklığıyla ilgisi yoktur.', '5 V ile GND arasında direnç kalmadığı için yüzlerce mA geçer; tehlikelidir.'],
+      ['Sarı LED\'in de dönüş yolu aynı ortak GND rayındadır; o da yanmaz.', 'GND olmadan elektrik halkası tamamlanmaz; hiçbir LED yanamaz.', 'Yeşil LED de aynı GND rayına bağlıdır; o da çalışmaz.'],
+      ['Arduino aynı anda birden fazla pini sorunsuz okur; kilitlenmez.', 'loop() her turda 3 butonu da sırayla okur; biri diğerini engellemez.', '3. butona basmak Yeşil veya Sarı\'nın kodunu durdurmaz; hepsi bağımsızdır.'],
+      ['Tek renkli LED ters takılınca başka renkte yanmaz; hiç akım geçirmez.', 'Bir LED\'in ters takılması açık devre gibidir; diğer LED ve butonları etkilemez.', 'Ters LED akım geçirmediği için kısa devre oluşmaz; Arduino reset atmaz.']
+    ]
+  }
+};
+
+function yanlisGecerliMi(ders, sv, adim, secim) {
+  const top = adimSayisi(sv, ders.kod);
+  if (!Number.isInteger(adim) || adim < 0 || adim >= top) return false;
+  if (sv.tip === 'bosluk') {
+    if (typeof secim !== 'string') return false;
+    const tepsi = sv.bosluk.map(b => b.m).concat(sv.yanlis.map(x => x[0]));
+    return tepsi.includes(secim) && secim !== sv.bosluk[adim].m;
+  }
+  if (sv.tip === 'sirala') {
+    if (typeof secim !== 'number' || !Number.isInteger(secim)) return false;
+    const s = secim;
+    const liste = siraSatirlari(sv, ders.kod);
+    if (!liste.includes(s)) return false;
+    const bek = liste[adim];
+    const grup = (sv.serbest || []).find(g => g.includes(bek)) || [bek];
+    const metin = i => kodKismi(ders.kod.satirlar[i]).trim();
+    return !grup.includes(s) && !grup.some(g => metin(g) === metin(s));
+  }
+  if (sv.tip === 'hata') {
+    if (typeof secim !== 'string') return false;
+    const so = sv.sorular[adim];
+    const m = /^satir:(0|[1-9]\d*)$/.exec(secim);
+    if (m) {
+      const i = Number(m[1]);
+      return Number.isInteger(i) && i >= 0 && i < ders.kod.satirlar.length && i !== so.s && !!ders.kod.satirlar[i].trim();
+    }
+    return so.secenek.includes(secim);
+  }
+  if (sv.tip === 'tahmin') {
+    if (typeof secim !== 'number' || !Number.isInteger(secim)) return false;
+    const so = sv.sorular[adim];
+    return secim >= 1 && secim < so.secenek.length;
+  }
+  return false;
+}
+
+/* Tahta "İncele" ekranı için sol (yanlış) ve sağ (doğru) veri üretir */
+function inceleVerisi(ders, svIdx, adim, secim) {
+  const sv = ders.seviyeler[svIdx], kod = ders.kod;
+  const satirHtml = (no, ic, cls) => '<div class="ln' + (cls ? ' ' + cls : '') + '"><span class="no">' + no + '</span><span>' + ic + '</span></div>';
+
+  if (sv.tip === 'bosluk') {
+    const b = sv.bosluk[adim], parcali = seviyeSatirlari(sv, kod);
+    const ciz = (yanlisMi) => parcali.map((p, i) => {
+      const ic = p.map(x => {
+        if (typeof x === 'string') return renk(x);
+        if (x.id === adim) return '<span class="v-' + (yanlisMi ? 'bad' : 'ok') + '">' + esc(yanlisMi ? secim : x.m) + '</span>';
+        return renk(x.m);
+      }).join('');
+      return satirHtml(i + 1, ic, i === b.s ? (yanlisMi ? 'sat-bad' : 'sat-ok') : '');
+    }).join('');
+    const pNeden = Object.prototype.hasOwnProperty.call(PARCA_NEDEN, secim) ? PARCA_NEDEN[secim] : '';
+    return {
+      etiket: 'Satır ' + (b.s + 1) + ' · ' + b.m,
+      secimEtiket: secim,
+      solKod: secim != null ? ciz(true) : '',
+      sagKod: ciz(false),
+      nedenYanlis: secim != null ? (pNeden ? pNeden + ' ' : '') + b.ipucu : 'Bu boşlukta kimse hata yapmadı.',
+      nedenDogru: b.neden
+    };
+  }
+
+  if (sv.tip === 'sirala') {
+    const liste = siraSatirlari(sv, kod), bek = liste[adim];
+    const [bas, son] = sv.aralik;
+    const grup = (sv.serbest || []).find(g => g.includes(bek));
+    const oncekiler = liste.slice(0, adim);
+    const ciz = (hedefSatir, cls) => {
+      const rows = []; let no = 0;
+      for (let i = 0; i < bas; i++) rows.push(satirHtml(++no, renk(kod.satirlar[i]), 'soluk'));
+      oncekiler.forEach((s, j) => {
+        if (j > 0 && /^void\s/.test(kod.satirlar[s])) rows.push(satirHtml(++no, ''));
+        rows.push(satirHtml(++no, renk(kod.satirlar[s])));
+      });
+      if (hedefSatir != null) {
+        if (oncekiler.length > 0 && /^void\s/.test(kod.satirlar[hedefSatir])) rows.push(satirHtml(++no, ''));
+        rows.push(satirHtml(++no, renk(kod.satirlar[hedefSatir]), cls));
+      }
+      for (let i = son + 1; i < kod.satirlar.length; i++) rows.push(satirHtml(++no, renk(kod.satirlar[i]), 'soluk'));
+      return rows.join('');
+    };
+    const s = secim != null ? Number(secim) : null;
+    const dogruMetin = kodKismi(kod.satirlar[bek]).trim();
+    const yanlisMetin = s != null ? kodKismi(kod.satirlar[s]).trim() : '';
+    return {
+      etiket: 'Adım ' + (adim + 1) + ' · ' + dogruMetin,
+      secimEtiket: yanlisMetin,
+      solKod: s != null ? ciz(s, 'sat-bad') : '',
+      sagKod: ciz(bek, 'sat-ok'),
+      nedenYanlis: s != null ? '"' + yanlisMetin + '" satırının sırası henüz gelmedi. ' + ((sv.ipucu || {})[bek] || '') : 'Bu adımda kimse hata yapmadı.',
+      nedenDogru: ((sv.ipucu || {})[bek] || 'Sıradaki doğru satır budur.') + (grup ? ' (Bu gruptaki satırların kendi arasındaki sırası fark etmez.)' : '')
+    };
+  }
+
+  if (sv.tip === 'hata') {
+    const so = sv.sorular[adim], girinti = (kod.satirlar[so.s].match(/^\s*/) || [''])[0];
+    const mSat = typeof secim === 'string' && /^satir:(\d+)$/.exec(secim);
+    const solKod = kod.satirlar.map((t, i) => {
+      if (mSat) {
+        const dok = Number(mSat[1]);
+        const metin = i === so.s ? satirDegis(t, so.bozuk) : t;
+        return satirHtml(i + 1, renk(metin), i === dok ? 'sat-bad' : '');
+      }
+      if (secim != null && i === so.s) return satirHtml(i + 1, renk(satirDegis(t, girinti + secim)), 'sat-bad');
+      return satirHtml(i + 1, renk(i === so.s ? satirDegis(t, so.bozuk) : t));
+    }).join('');
+    const sagKod = kod.satirlar.map((t, i) => satirHtml(i + 1, renk(t), i === so.s ? 'sat-ok' : '')).join('');
+    const harita = ((HATA_SECENEK_NEDEN[ders.id] || {})[svIdx] || [])[adim] || {};
+    const nedenYanlis = secim == null ? 'Bu soruda kimse hata yapmadı.'
+      : mSat ? 'Satır ' + (Number(mSat[1]) + 1) + ' doğru yazılmış, hata burada değil. ' + so.ipucu
+      : (Object.prototype.hasOwnProperty.call(harita, secim) ? harita[secim] : 'Bu düzeltme belirtiyi gidermez.');
+    return {
+      etiket: 'Hata ' + (adim + 1) + ' · Satır ' + (so.s + 1),
+      secimEtiket: mSat ? 'Satır ' + (Number(mSat[1]) + 1) + ' seçildi' : (secim || ''),
+      solKod: secim != null ? solKod : '',
+      sagKod,
+      nedenYanlis,
+      nedenDogru: so.neden
+    };
+  }
+
+  // tahmin
+  const so = sv.sorular[adim], d = so.degis, vurgu = so.vurgu || [];
+  const kodHtml = kod.satirlar.map((t, i) => {
+    if (d && d.s === i) return d.sil ? satirHtml(i + 1, renk(kodKismi(t)) + '<span class="c-com">   // SİLİNDİ</span>', 'sat-bad')
+                                     : satirHtml(i + 1, renk(d.yeni) + '<span class="c-com">   // DEĞİŞTİ</span>', 'sat-vrg');
+    return satirHtml(i + 1, renk(t), vurgu.includes(i) ? 'sat-vrg' : '');
+  }).join('');
+  const idx = secim != null ? Number(secim) : null;
+  const liste = ((TAHMIN_YANLIS_NEDEN[ders.id] || {})[svIdx] || [])[adim] || [];
+  return {
+    etiket: 'Soru ' + (adim + 1),
+    soruMetni: so.soru,
+    secimEtiket: idx != null ? so.secenek[idx] : '',
+    dogruEtiket: so.secenek[0],
+    solKod: kodHtml,
+    sagKod: kodHtml,
+    nedenYanlis: idx != null ? (liste[idx - 1] || so.ipucu) : 'Bu soruda kimse hata yapmadı.',
+    nedenDogru: so.neden
+  };
+}

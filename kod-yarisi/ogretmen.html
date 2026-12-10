@@ -60,6 +60,39 @@ select{height:54px;border:1px solid var(--line);border-radius:12px;background:#f
 .tsat.iki .no{color:#9aa3ad}.tsat.uc .no{color:#c98f5a}
 @keyframes gel{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .gizli{display:none!important}
+/* incele görünümü (tam genişlik, isimsiz) */
+.ana.tam{grid-template-columns:1fr}
+.ana.tam .katil{display:none}
+.inc-ust{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.inc-liste{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.inc-madde{border:2px solid var(--line);background:#fff;border-radius:11px;padding:8px 12px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
+.inc-madde .rozet{font:800 12px var(--mono);padding:2px 7px;border-radius:999px;background:#e8f8ee;color:#14532d}
+.inc-madde.sari .rozet{background:#fff3cd;color:#854d0e}
+.inc-madde.kirmizi .rozet{background:#fde2e1;color:#991b1b}
+.inc-madde.aktif{border-color:#1d232b;box-shadow:0 0 0 3px rgba(29,35,43,.14)}
+.inc-sekme{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.inc-tab{border:1.5px solid #f1b0ab;background:#fff5f5;color:#991b1b;border-radius:10px;padding:7px 13px;font:700 14px var(--mono)}
+.inc-tab.aktif{background:#d6342c;color:#fff;border-color:#d6342c}
+.inc-soru{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:10px 14px;font-weight:700;font-size:17px;margin-bottom:12px}
+.inc-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;min-height:0}
+.inc-kol{background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.inc-kol.bad{border-color:#f1b0ab}.inc-kol.ok{border-color:#9bd8b3}
+.inc-kol h3{margin:0;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.inc-kol.bad h3{color:var(--bad)}.inc-kol.ok h3{color:var(--ok)}
+.inc-kod{background:#1b1f24;color:#d4dbe3;font:14px/1.65 var(--mono);border-radius:10px;padding:10px 0;max-height:360px;overflow:auto;white-space:pre}
+.ln{display:flex;padding-right:12px}.ln .no{width:34px;flex:none;text-align:right;padding-right:10px;color:#5c6670;font-size:.82em}
+.ln.soluk{opacity:.32}.ln.sat-bad{background:rgba(214,52,44,.28);box-shadow:inset 4px 0 #d6342c}
+.ln.sat-ok{background:rgba(31,157,85,.26);box-shadow:inset 4px 0 #1f9d55}
+.ln.sat-vrg{background:rgba(255,209,102,.18);box-shadow:inset 4px 0 #ffd166}
+.v-bad{background:#d6342c;color:#fff;padding:1px 6px;border-radius:5px;font-weight:800}
+.v-ok{background:#1f9d55;color:#fff;padding:1px 6px;border-radius:5px;font-weight:800}
+.c-com{color:#6f7d8b;font-style:italic;font-size:.86em}.c-kw{color:#6cb6ff}.c-num{color:#f6b26b}.c-fn{color:#5fd7c4}
+.inc-acik{border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.45}
+.inc-kol.bad .inc-acik{background:#fff5f5;border:1px solid #f5c2be}
+.inc-kol.ok .inc-acik{background:#f1fbf5;border:1px solid #9bd8b3}
+.inc-acik b{display:block;font-size:12px;letter-spacing:.7px;text-transform:uppercase;margin-bottom:3px}
+.inc-sik{font-weight:800;font-size:17px;padding:10px 12px;border-radius:10px}
+.inc-kol.bad .inc-sik{background:#fde2e1;color:#991b1b}.inc-kol.ok .inc-sik{background:#dcfce7;color:#14532d}
 </style>
 </head>
 <body>
@@ -106,7 +139,22 @@ select{height:54px;border:1px solid var(--line);border-radius:12px;background:#f
     <div id="vSira" class="gizli">
       <h2 id="sBaslik">Sıralama</h2><div class="alt" id="sAlt"></div>
       <div class="tablo" id="tablo"></div>
-      <div class="ayarlar"><button class="buyuk" id="sonraki">Sonraki seviye</button><button class="buyuk gri" id="seviyeSec">Seviye seç</button></div>
+      <div class="ayarlar">
+        <button class="buyuk" id="sonraki">Sonraki seviye</button>
+        <button class="buyuk yesil gizli" id="inceleBtn">Hataları incele</button>
+        <button class="buyuk gri" id="seviyeSec">Seviye seç</button>
+      </div>
+    </div>
+    <!-- incele (isimsiz, sadece tahtada) -->
+    <div id="vIncele" class="gizli">
+      <div class="inc-ust">
+        <div><h2 id="incBaslik" style="margin:0">İnceleme</h2><div class="alt" id="incAlt" style="margin:2px 0 0">İsimler gizli · en çok takılınan yerlere göre sıralı</div></div>
+        <button class="buyuk gri" id="inceleKapat" style="height:46px;font-size:15px;padding:0 18px">← Sıralamaya dön</button>
+      </div>
+      <div class="inc-liste" id="incListe"></div>
+      <div class="inc-sekme" id="incSekme"></div>
+      <div class="inc-soru gizli" id="incSoru"></div>
+      <div class="inc-grid" id="incKarsi"></div>
     </div>
   </div>
 </div>
@@ -143,19 +191,41 @@ function temizDurum(d) {
       if (Array.isArray(d.oynanan[k])) oynanan[k] = d.oynanan[k].filter(i => Number.isInteger(i) && DERSLER[k].seviyeler[i]);
     });
   }
+  let hatalar = null;
+  if (d.hatalar && typeof d.hatalar === 'object' && gecerliDers(d.hatalar.ders) && Number.isInteger(d.hatalar.seviye)) {
+    const hd = dersAl(d.hatalar.ders), hsv = hd.seviyeler[d.hatalar.seviye];
+    if (hsv && Number.isInteger(d.hatalar.tur) && d.hatalar.tur > 0) {
+      const kayit = {};
+      Object.entries(d.hatalar.kayit || {}).forEach(([ak, map]) => {
+        const a = Number(ak);
+        if (!/^(0|[1-9]\d*)$/.test(ak) || !Number.isInteger(a) || !map || typeof map !== 'object') return;
+        const mTemiz = {};
+        Object.entries(map).forEach(([sk, say]) => {
+          const sayisal = hsv.tip === 'sirala' || hsv.tip === 'tahmin';
+          if (sayisal && !/^(0|[1-9]\d*)$/.test(sk)) return;
+          const secVal = sayisal ? Number(sk) : sk;
+          if (yanlisGecerliMi(hd, hsv, a, secVal)) mTemiz[String(secVal)] = tamsayi(say, 1, EN_FAZLA_OYUNCU);
+        });
+        if (Object.keys(mTemiz).length) kayit[a] = mTemiz;
+      });
+      hatalar = {tur: tamsayi(d.hatalar.tur, 1, 1e6), ders: d.hatalar.ders, seviye: d.hatalar.seviye, kayit};
+    }
+  }
   return {oda: d.oda, ders: dersId, oyuncular: oy, tur: tamsayi(d.tur, 0, 1e6), seviye: tamsayi(d.seviye, 0, dObj.seviyeler.length - 1),
     sureMs: tamsayi(d.sureMs, 10000, 600000), bitis: tamsayi(d.bitis, 0, 1e15), asama: ['bekle', 'oyun', 'siralama'].includes(d.asama) ? d.asama : 'bekle',
-    oynanan};
+    oynanan, hatalar};
 }
 function yeniDurum(oda) {
   const urlDers = new URLSearchParams(location.search).get('ders');
   const ders = gecerliDers(urlDers) ? urlDers : VARSAYILAN_DERS;
-  return {oda: oda || String(1000 + Math.floor(Math.random() * 9000)), ders, oyuncular: {}, tur: 0, seviye: 0, sureMs: 90000, bitis: 0, asama: 'bekle', oynanan: {}};
+  return {oda: oda || String(1000 + Math.floor(Math.random() * 9000)), ders, oyuncular: {}, tur: 0, seviye: 0, sureMs: 90000, bitis: 0, asama: 'bekle', oynanan: {}, hatalar: null};
 }
 const kaydet = () => kayit.yaz('ky-ogretmen', D);
 let ag = null, sayac = null;
 /* Mesaj seli tahtayı dondurmasın: çizim, kayıt ve yayın seyreltilir */
 const EN_FAZLA_OYUNCU = 60;
+let yanlisGoren = new Set();                            // bellek içi tekilleştirme (localStorage'a ID yazılmaz)
+let inceleAcik = false, incAdim = 0, incSecim = null;
 let cizBekliyor = false, kayitZ = null, yayinZ = null;
 const cizSonra = () => { if (cizBekliyor) return; cizBekliyor = true; requestAnimationFrame(() => { cizBekliyor = false; ciz(); }); };
 const kaydetSonra = () => { clearTimeout(kayitZ); kayitZ = setTimeout(kaydet, 300); };
@@ -181,7 +251,22 @@ function oyuncu(id, ad) {
 }
 /* Telefonlardan gelen her şey denetlenir: yanlış biçimli ya da uydurma mesaj tahtayı bozamaz */
 function mesaj(m) {
-  if (!m || typeof m !== 'object' || !gecerliId(m.id) || !['katil', 'nabiz', 'ilerleme', 'sonuc'].includes(m.t)) return;
+  if (!m || typeof m !== 'object' || !gecerliId(m.id) || !['katil', 'nabiz', 'ilerleme', 'sonuc', 'yanlis'].includes(m.t)) return;
+  if (m.t === 'yanlis') {
+    if (!Object.prototype.hasOwnProperty.call(D.oyuncular, m.id)) return;
+    if (m.tur !== D.tur || D.asama !== 'oyun' || Date.now() >= D.bitis + 3000) return;
+    const o = D.oyuncular[m.id];
+    if ((o.turlar[D.tur] || {}).bitti) return;
+    const ders = dersAl(D.ders), sv = ders.seviyeler[D.seviye];
+    if (!yanlisGecerliMi(ders, sv, m.adim, m.secim)) return;
+    const sk = String(m.secim), anahtar = m.id + '|' + m.adim + '|' + sk;
+    if (yanlisGoren.has(anahtar)) return;
+    yanlisGoren.add(anahtar);
+    if (!D.hatalar || D.hatalar.tur !== D.tur) D.hatalar = {tur: D.tur, ders: D.ders, seviye: D.seviye, kayit: {}};
+    const k = D.hatalar.kayit[m.adim] || (D.hatalar.kayit[m.adim] = {});
+    k[sk] = Math.min(EN_FAZLA_OYUNCU, (k[sk] || 0) + 1);
+    kaydetSonra(); return;
+  }
   const ad = temizAd(m.ad);
   const yeni = !Object.prototype.hasOwnProperty.call(D.oyuncular, m.id);
   if (yeni && (ad.length < 2 || Object.keys(D.oyuncular).length >= EN_FAZLA_OYUNCU)) return;
@@ -237,28 +322,106 @@ $('#dersSec').onchange = () => {
 };
 seviyeyiSec(secilen);
 $('#baslat').onclick = () => {
+  inceleAcik = false; yanlisGoren = new Set();
   D.tur += 1; D.seviye = secilen; D.sureMs = +$('#sure').value * 1000; D.bitis = Date.now() + D.sureMs + 1500; D.asama = 'oyun';
+  D.hatalar = {tur: D.tur, ders: D.ders, seviye: D.seviye, kayit: {}};
   D.oynanan[D.ders] = D.oynanan[D.ders] || [];
   if (!D.oynanan[D.ders].includes(secilen)) D.oynanan[D.ders].push(secilen);
   kaydet(); yayinla(); ciz();
 };
 function siralamayaGec() { if (D.asama !== 'oyun') return; D.asama = 'siralama'; kaydet(); yayinla(); ciz(); }
 $('#erkenBitir').onclick = siralamayaGec;
-$('#sonraki').onclick = () => { seviyeyiSec(Math.min(dersAl(D.ders).seviyeler.length - 1, D.seviye + 1)); D.asama = 'bekle'; kaydet(); yayinla(); ciz(); };
-$('#seviyeSec').onclick = () => { D.asama = 'bekle'; kaydet(); yayinla(); ciz(); };
-$('#genelSira').onclick = () => { D.asama = 'siralama'; kaydet(); yayinla(); ciz(); };
+$('#sonraki').onclick = () => { inceleAcik = false; seviyeyiSec(Math.min(dersAl(D.ders).seviyeler.length - 1, D.seviye + 1)); D.asama = 'bekle'; kaydet(); yayinla(); ciz(); };
+$('#seviyeSec').onclick = () => { inceleAcik = false; D.asama = 'bekle'; kaydet(); yayinla(); ciz(); };
+$('#genelSira').onclick = () => { inceleAcik = false; D.asama = 'siralama'; kaydet(); yayinla(); ciz(); };
 $('#yeniOda').onclick = () => { if (confirm('Yeni oda açılsın mı? Öğrenciler yeni kodla tekrar katılmalı, bu odadaki puanlar silinir.')) { D = yeniDurum(); kaydet(); location.reload(); } };
 $('#sifirla').onclick = () => { if (confirm('Bütün puanlar sıfırlansın mı? Öğrenciler odada kalır.')) {
-  Object.values(D.oyuncular).forEach(o => { o.toplam = 0; o.turlar = {}; }); D.oynanan = {}; D.asama = 'bekle'; kaydet(); yayinla(); ciz(); } };
+  inceleAcik = false; yanlisGoren = new Set();
+  Object.values(D.oyuncular).forEach(o => { o.toplam = 0; o.turlar = {}; }); D.oynanan = {}; D.hatalar = null; D.asama = 'bekle'; kaydet(); yayinla(); ciz(); } };
+
+/* ---------- inceleme (sadece tahtada, isimsiz) ---------- */
+$('#inceleBtn').onclick = () => {
+  if (!D.hatalar || !D.hatalar.tur) return;
+  inceleAcik = true; incAdim = null; incSecim = null;
+  ciz(); inceleCiz();
+};
+$('#inceleKapat').onclick = () => { inceleAcik = false; ciz(); };
+
+function inceleCiz() {
+  const h = D.hatalar; if (!h) return;
+  const ders = dersAl(h.ders), sv = ders.seviyeler[h.seviye], top = adimSayisi(sv, ders.kod);
+  $('#incBaslik').textContent = 'İnceleme · ' + ders.ad + ' · Seviye ' + (h.seviye + 1) + ' (' + sv.ad + ')';
+  const maddeler = [];
+  for (let i = 0; i < top; i++) {
+    const map = h.kayit[i] || {};
+    const toplamHata = Object.values(map).reduce((a, b) => a + b, 0);
+    const v = inceleVerisi(ders, h.seviye, i, null);
+    maddeler.push({i, toplamHata, etiket: v.etiket, map});
+  }
+  maddeler.sort((a, b) => b.toplamHata - a.toplamHata || a.i - b.i);
+  if (incAdim == null || incAdim >= top) incAdim = maddeler[0].i;
+  $('#incListe').innerHTML = maddeler.map(m => {
+    const cls = (m.toplamHata >= 3 ? ' kirmizi' : m.toplamHata >= 1 ? ' sari' : '') + (m.i === incAdim ? ' aktif' : '');
+    return '<button class="inc-madde' + cls + '" data-i="' + m.i + '"><span>' + esc(m.etiket) + '</span><span class="rozet">' + m.toplamHata + ' hata</span></button>';
+  }).join('');
+  document.querySelectorAll('.inc-madde').forEach(b => b.onclick = () => { incAdim = +b.dataset.i; incSecim = null; inceleCiz(); });
+
+  const secMap = h.kayit[incAdim] || {};
+  const yanlislar = Object.entries(secMap).sort((a, b) => b[1] - a[1]);
+  if (yanlislar.length) {
+    if (incSecim == null || !Object.prototype.hasOwnProperty.call(secMap, incSecim)) incSecim = yanlislar[0][0];
+    $('#incSekme').innerHTML = yanlislar.map(([sk, say]) => {
+      const sv_v = inceleVerisi(ders, h.seviye, incAdim, sk);
+      return '<button class="inc-tab' + (sk === incSecim ? ' aktif' : '') + '" data-s="' + esc(sk) + '">' + esc(sv_v.secimEtiket) + ' · ' + say + ' kişi</button>';
+    }).join('');
+    document.querySelectorAll('.inc-tab').forEach(b => b.onclick = () => { incSecim = b.dataset.s; inceleCiz(); });
+  } else {
+    incSecim = null;
+    $('#incSekme').innerHTML = '<span class="alt" style="margin:0">Bu adımda hiç yanlış yapılmadı — yine de doğrusunu aşağıda inceleyebilirsin.</span>';
+  }
+
+  const veri = inceleVerisi(ders, h.seviye, incAdim, incSecim);
+  const kisiSay = incSecim != null ? secMap[incSecim] : 0;
+  $('#incSoru').classList.toggle('gizli', !veri.soruMetni);
+  if (veri.soruMetni) $('#incSoru').textContent = veri.soruMetni;
+
+  if (sv.tip === 'tahmin') {
+    const solHtml = '<div class="inc-kol bad"><h3><span>Sınıfın yanlışı</span>' + (kisiSay ? '<span>' + kisiSay + ' kişi</span>' : '') + '</h3>' +
+      (incSecim != null ? '<div class="inc-sik">' + esc(veri.secimEtiket) + '</div>' : '<div class="inc-sik" style="background:#f3f1eb;color:#6b7079">Yanlış seçen yok</div>') +
+      '<div class="inc-acik"><b>Neden yanlış?</b>' + esc(veri.nedenYanlis) + '</div>' +
+      '<div class="inc-kod">' + veri.solKod + '</div></div>';
+    const sagHtml = '<div class="inc-kol ok"><h3><span>Doğrusu</span><span>✓</span></h3>' +
+      '<div class="inc-sik">' + esc(veri.dogruEtiket) + '</div>' +
+      '<div class="inc-acik"><b>Neden doğru?</b>' + esc(veri.nedenDogru) + '</div>' +
+      '<div class="inc-kod">' + veri.sagKod + '</div></div>';
+    $('#incKarsi').innerHTML = solHtml + sagHtml;
+  } else {
+    const solHtml = '<div class="inc-kol bad"><h3><span>Sınıfın yanlışı</span>' + (kisiSay ? '<span>' + kisiSay + ' kişi</span>' : '') + '</h3>' +
+      (veri.solKod ? '<div class="inc-kod">' + veri.solKod + '</div>' : '<div class="inc-acik" style="background:#f3f1eb;border-color:#d6d3ca">Bu adımda yanlış yapan yok.</div>') +
+      '<div class="inc-acik"><b>Neden yanlış?</b>' + esc(veri.nedenYanlis) + '</div></div>';
+    const sagHtml = '<div class="inc-kol ok"><h3><span>Doğrusu</span><span>✓</span></h3>' +
+      '<div class="inc-kod">' + veri.sagKod + '</div>' +
+      '<div class="inc-acik"><b>Neden doğru?</b>' + esc(veri.nedenDogru) + '</div></div>';
+    $('#incKarsi').innerHTML = solHtml + sagHtml;
+  }
+  document.querySelectorAll('#incKarsi .inc-kod').forEach(k => {
+    const v = k.querySelector('.sat-bad, .sat-ok, .sat-vrg');
+    if (v) k.scrollTop = Math.max(0, v.offsetTop - 120);
+  });
+}
 
 /* ---------- çizim ---------- */
 function ciz() {
   const oys = Object.values(D.oyuncular).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
   $('#kisi').textContent = aktifOyuncular().length;
   $('#oyuncular').innerHTML = oys.map(o => '<div class="oy' + (Date.now() - (o.son || 0) < 30000 ? '' : ' kopuk') + '"><span class="nokta bagli"></span><span>' + esc(o.ad) + '</span><em>' + o.toplam + '</em></div>').join('');
+  const incele = inceleAcik && D.asama === 'siralama' && !!(D.hatalar && D.hatalar.tur > 0);
+  document.querySelector('.ana').classList.toggle('tam', incele);
   $('#vSec').classList.toggle('gizli', D.asama !== 'bekle');
   $('#vOyun').classList.toggle('gizli', D.asama !== 'oyun');
-  $('#vSira').classList.toggle('gizli', D.asama !== 'siralama');
+  $('#vSira').classList.toggle('gizli', D.asama !== 'siralama' || incele);
+  $('#vIncele').classList.toggle('gizli', !incele);
+  $('#inceleBtn').classList.toggle('gizli', !(D.hatalar && D.hatalar.tur > 0));
   const ders = dersAl(D.ders), svler = ders.seviyeler, oyn = D.oynanan[D.ders] || [];
   if (D.asama === 'bekle') {
     $('#dersSec').value = D.ders;
