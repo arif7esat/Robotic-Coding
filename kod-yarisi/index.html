@@ -15,8 +15,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
 button,input{font:inherit;color:inherit}
 .ekran{display:none;min-height:100%;min-height:100dvh}
 .ekran.acik{display:flex;flex-direction:column}
+#eOyun.acik{height:100vh;height:100dvh;overflow:hidden}
 .ekran>*{min-width:0;max-width:100%}
-html,body{overflow-x:hidden}
+html,body{overflow-x:clip}
 
 /* giriş / bekleme / sonuç kartları */
 .orta{flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
@@ -41,7 +42,7 @@ input.kod{font:700 28px var(--mono);letter-spacing:8px;text-align:center}
 .kucuk{font-size:13px;color:var(--muted)}
 
 /* oyun */
-.ust{position:sticky;top:0;z-index:5;background:#14181d;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 0}
+.ust{flex:none;z-index:5;background:#14181d;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 0}
 .ust-sat{display:flex;align-items:center;gap:10px}
 .ust-sat b{font-size:16px}.ust-sat small{display:block;color:#8d97a3;font-size:12px}
 .ust-sat .sp{flex:1}
@@ -50,7 +51,7 @@ input.kod{font:700 28px var(--mono);letter-spacing:8px;text-align:center}
 .cubuk{height:6px;background:#2a3038;border-radius:3px;margin:10px -14px 0;overflow:hidden}
 .cubuk i{display:block;height:100%;background:#7cf0a0;width:100%;transition:width .25s linear}
 .cubuk i.az{background:#ff8a80}
-.kod{background:var(--ed);color:#d4dbe3;font:14.5px/1.9 var(--mono);padding:12px 0 16px;overflow-x:auto;white-space:pre;width:100%}
+.kod{flex:1;min-height:0;background:var(--ed);color:#d4dbe3;font:14.5px/1.9 var(--mono);padding:12px 0 16px;overflow:auto;-webkit-overflow-scrolling:touch;white-space:pre;width:100%}
 .ln{display:flex;min-height:1.9em}.ln .no{width:34px;flex:none;text-align:right;padding-right:10px;color:#5c6670;font-size:.8em}
 .c-com{color:#6f7d8b;font-style:italic;font-size:.85em}.c-kw{color:#6cb6ff}.c-num{color:#f6b26b}.c-fn{color:#5fd7c4}.c-str{color:#a5d6a7}
 @media (max-width:700px){.c-com{display:none}}
@@ -65,7 +66,7 @@ input.kod{font:700 28px var(--mono);letter-spacing:8px;text-align:center}
 .mesaj b{display:block;font-size:12px;letter-spacing:.8px;text-transform:uppercase;margin-bottom:2px;color:var(--muted)}
 .mesaj.ok{background:#f1fbf5;border-color:#9bd8b3}.mesaj.ok b{color:var(--ok)}
 .mesaj.bad{background:#fff8e1;border-color:#f3cf6b}.mesaj.bad b{color:#a66b00}
-.altblok{position:sticky;bottom:0;margin-top:auto;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -8px 20px rgba(0,0,0,.08);z-index:4}
+.altblok{flex:none;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -8px 20px rgba(0,0,0,.08);z-index:4;max-height:48vh;overflow-y:auto}
 .tepsi{padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:9px}
 .parca{flex:1 1 auto;min-width:72px;height:52px;border-radius:10px;background:#fff;border:1px solid #cfccc3;border-left:5px solid var(--k,#888);
   box-shadow:0 3px 0 #c9c5bb;font:700 18px var(--mono);color:#1f2630;display:flex;align-items:center;justify-content:center;padding:0 10px}
@@ -225,8 +226,9 @@ function oyunAc(m, ders) {
   if (kay.gonderildi) return sonucGoster();
   $('#oBaslik').textContent = 'Seviye ' + (m.seviye + 1) + ' · ' + sv.ad; $('#oKonu').textContent = sv.konu;
   const tip = sv.tip || 'bosluk';
+  ekran('eOyun');
   if (tip === 'sirala') siralaKur(); else if (tip === 'hata') hataKur(); else if (tip === 'tahmin') tahminKur(); else boslukKur(m, sv, kay);
-  ekran('eOyun'); sayacBaslat();
+  sayacBaslat();
 }
 function boslukKur(m, sv, kay) {
   $('#oTepsi').className = 'tepsi';

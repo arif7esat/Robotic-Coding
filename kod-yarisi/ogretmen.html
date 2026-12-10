@@ -233,7 +233,7 @@ const yayinlaSonra = () => { if (yayinZ) return; yayinZ = setTimeout(() => { yay
 
 function baslatBaglanti() {
   $('#odaKod').textContent = D.oda;
-  const url = new URL('index.html?oda=' + D.oda, location.href).href;
+  const url = new URL('index.html?oda=' + D.oda + '&v=4', location.href).href;
   $('#url').textContent = url;
   $('#qr').src = 'https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=0&data=' + encodeURIComponent(url);
   ag = baglan(D.oda, mesaj, st => {
