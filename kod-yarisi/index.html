@@ -66,10 +66,10 @@ input.kod{font:700 28px var(--mono);letter-spacing:8px;text-align:center}
 .mesaj b{display:block;font-size:12px;letter-spacing:.8px;text-transform:uppercase;margin-bottom:2px;color:var(--muted)}
 .mesaj.ok{background:#f1fbf5;border-color:#9bd8b3}.mesaj.ok b{color:var(--ok)}
 .mesaj.bad{background:#fff8e1;border-color:#f3cf6b}.mesaj.bad b{color:#a66b00}
-.altblok{flex:none;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -8px 20px rgba(0,0,0,.08);z-index:4;max-height:48vh;overflow-y:auto}
-.tepsi{padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:9px}
-.parca{flex:1 1 auto;min-width:72px;height:52px;border-radius:10px;background:#fff;border:1px solid #cfccc3;border-left:5px solid var(--k,#888);
-  box-shadow:0 3px 0 #c9c5bb;font:700 18px var(--mono);color:#1f2630;display:flex;align-items:center;justify-content:center;padding:0 10px}
+.altblok{flex:none;display:flex;flex-direction:column;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -8px 20px rgba(0,0,0,.08);z-index:4;max-height:52vh;max-height:52dvh;overflow:hidden}
+.tepsi{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;align-content:flex-start;gap:7px}
+.parca{flex:1 1 auto;min-width:64px;height:46px;border-radius:10px;background:#fff;border:1px solid #cfccc3;border-left:5px solid var(--k,#888);
+  box-shadow:0 3px 0 #c9c5bb;font:700 17px var(--mono);color:#1f2630;display:flex;align-items:center;justify-content:center;padding:0 10px}
 .parca:active{transform:translateY(2px);box-shadow:0 1px 0 #c9c5bb}
 .parca{touch-action:none}
 .slot.hedef{border:2px solid #ffd166;background:rgba(255,209,102,.35)}
@@ -77,7 +77,7 @@ input.kod{font:700 28px var(--mono);letter-spacing:8px;text-align:center}
 .parca.kullanildi{visibility:hidden}
 .mesaj.soru{font-size:16px;font-weight:600}.mesaj.soru b{color:#2f6fd1}
 /* sırala / hata avı / ne olur */
-.tepsi.satirli{flex-direction:column;flex-wrap:nowrap;max-height:44vh;overflow-y:auto;gap:8px}
+.tepsi.satirli{flex-direction:column;flex-wrap:nowrap;gap:8px}
 .secenek{width:100%;min-height:50px;border-radius:10px;background:#fff;border:1px solid #cfccc3;box-shadow:0 3px 0 #c9c5bb;
   padding:8px 14px;text-align:left;font-weight:700;font-size:16px;color:#1f2630;flex:none}
 .secenek:active{transform:translateY(2px);box-shadow:0 1px 0 #c9c5bb}
@@ -354,17 +354,18 @@ function turBitir(tamam) {
   ag.gonder({t: 'sonuc', id: ben.id, ad: ben.ad, tur: tur.m.tur, seviye: tur.m.seviye, puan: k.puan, dogru, toplam, yanlis: k.yanlis, tamam, sureSn: Math.round((tur.m.sureMs - k.kalanMs) / 1000)});
   setTimeout(sonucGoster, tamam ? 900 : 0);
 }
+let sonucKodImza = '', sonucKodEtiket = 'Kodun tamamını gör';
 $('#sKodBtn').onclick = () => {
   const k = $('#sKod'), acik = k.style.display !== 'none';
   k.style.display = acik ? 'none' : 'block';
-  $('#sKodBtn').textContent = acik ? 'Kodun tamamını gör' : 'Kodu gizle';
+  $('#sKodBtn').textContent = acik ? sonucKodEtiket : 'Kodu gizle';
 };
-let sonucKodImza = '';
 function sonucKoduKur(ders, sv, sifirla) {
   if (!ders) return;
-  const imza = ders.id + ':' + (sv ? sv.ad : '');
+  const imza = ders.id + ':' + (sv ? (sv.tip + ':' + sv.ad) : '');
   if (!sifirla && imza === sonucKodImza) return;
   sonucKodImza = imza;
+  sonucKodEtiket = 'Kodun tamamını gör (' + ders.kod.dosya + ')';
   const vurgulu = new Set();
   if (sv) {
     if (sv.tip === 'bosluk') sv.bosluk.forEach(b => vurgulu.add(b.s));
@@ -373,7 +374,7 @@ function sonucKoduKur(ders, sv, sifirla) {
     else if (sv.tip === 'tahmin') sv.sorular.forEach(q => { (q.vurgu || []).forEach(s => vurgulu.add(s)); if (q.degis) vurgulu.add(q.degis.s); });
   }
   $('#sKod').innerHTML = ders.kod.satirlar.map((t, i) => satirHtml(i + 1, renk(t), vurgulu.has(i) ? 'sat-ok' : '')).join('');
-  if (sifirla) { $('#sKod').style.display = 'none'; $('#sKodBtn').textContent = 'Kodun tamamını gör (' + ders.kod.dosya + ')'; }
+  if (sifirla) { $('#sKod').style.display = 'none'; $('#sKodBtn').textContent = sonucKodEtiket; }
 }
 function sonucGoster() {
   const k = tur.kay, toplam = adimSayisi(tur.sv, tur.ders.kod);
@@ -478,7 +479,7 @@ function hataSoru() {
   document.querySelectorAll('#oKod .ln.dokun').forEach(r => r.onclick = () => hataSatir(+r.dataset.s, r));
   if (kay.bulundu) { hataSecenekler(); mesajYaz('ok', 'Hatalı satırı buldun', 'Şimdi aşağıdan doğrusunu seç.'); }
   else { $('#oTepsi').innerHTML = ''; mesajYaz('soru', 'Belirti', so.belirti + ' Hatalı satıra dokun.'); }
-  window.scrollTo(0, 0);
+  $('#oKod').scrollTop = 0;
 }
 function hataSatir(i, r) {
   const kay = tur.kay, so = tur.sv.sorular[adimTamam()];
@@ -487,6 +488,7 @@ function hataSatir(i, r) {
     kay.bulundu = true; kaydet(); r.classList.add('bulundu'); titret(30);
     mesajYaz('ok', 'Buldun! Satır ' + (i + 1), 'Şimdi aşağıdan doğrusunu seç.');
     hataSecenekler();
+    setTimeout(() => r.scrollIntoView({block: 'center', behavior: 'smooth'}), 50);
   } else {
     yanlisSay(); yanlisGonder(adimTamam(), 'satir:' + i); r.classList.remove('yanlis-satir'); void r.offsetWidth; r.classList.add('yanlis-satir');
     mesajYaz('bad', 'Bu satır doğru · İpucu', so.ipucu);
