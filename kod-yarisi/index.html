@@ -105,6 +105,8 @@ input.kod{font:700 28px var(--mono);letter-spacing:8px;text-align:center}
 .sira{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid var(--line);margin-top:8px}
 .sira b{font:800 18px var(--mono);width:30px}.sira span{flex:1;font-weight:600}.sira em{font:700 16px var(--mono);font-style:normal}
 .sira.ben{background:#1d232b;color:#fff;border-color:#1d232b}
+.sonuc-kod{border-radius:12px;margin-top:10px;max-height:46vh;font-size:13px;line-height:1.7}
+.ln.sat-ok{background:rgba(31,157,85,.2);box-shadow:inset 3px 0 var(--ok)}
 </style>
 </head>
 <body>
@@ -153,6 +155,8 @@ input.kod{font:700 28px var(--mono);letter-spacing:8px;text-align:center}
     <div class="puan-buyuk" id="sPuan">0</div>
     <div class="satirlar" id="sDetay"></div>
     <div id="sSira"></div>
+    <button class="btn" id="sKodBtn" style="background:#e2dfd7;color:#1d232b;height:48px;font-size:15px;margin-top:14px">Kodun tamamını gör</button>
+    <div class="kod sonuc-kod" id="sKod" style="display:none"></div>
     <p class="kucuk" id="sAlt" style="margin-top:16px"></p>
   </div>
 </div></section>
@@ -350,6 +354,27 @@ function turBitir(tamam) {
   ag.gonder({t: 'sonuc', id: ben.id, ad: ben.ad, tur: tur.m.tur, seviye: tur.m.seviye, puan: k.puan, dogru, toplam, yanlis: k.yanlis, tamam, sureSn: Math.round((tur.m.sureMs - k.kalanMs) / 1000)});
   setTimeout(sonucGoster, tamam ? 900 : 0);
 }
+$('#sKodBtn').onclick = () => {
+  const k = $('#sKod'), acik = k.style.display !== 'none';
+  k.style.display = acik ? 'none' : 'block';
+  $('#sKodBtn').textContent = acik ? 'Kodun tamamını gör' : 'Kodu gizle';
+};
+let sonucKodImza = '';
+function sonucKoduKur(ders, sv, sifirla) {
+  if (!ders) return;
+  const imza = ders.id + ':' + (sv ? sv.ad : '');
+  if (!sifirla && imza === sonucKodImza) return;
+  sonucKodImza = imza;
+  const vurgulu = new Set();
+  if (sv) {
+    if (sv.tip === 'bosluk') sv.bosluk.forEach(b => vurgulu.add(b.s));
+    else if (sv.tip === 'sirala') siraSatirlari(sv, ders.kod).forEach(s => vurgulu.add(s));
+    else if (sv.tip === 'hata') sv.sorular.forEach(q => vurgulu.add(q.s));
+    else if (sv.tip === 'tahmin') sv.sorular.forEach(q => { (q.vurgu || []).forEach(s => vurgulu.add(s)); if (q.degis) vurgulu.add(q.degis.s); });
+  }
+  $('#sKod').innerHTML = ders.kod.satirlar.map((t, i) => satirHtml(i + 1, renk(t), vurgulu.has(i) ? 'sat-ok' : '')).join('');
+  if (sifirla) { $('#sKod').style.display = 'none'; $('#sKodBtn').textContent = 'Kodun tamamını gör (' + ders.kod.dosya + ')'; }
+}
 function sonucGoster() {
   const k = tur.kay, toplam = adimSayisi(tur.sv, tur.ders.kod);
   $('#sBaslik').textContent = (k.tamam ? 'Tamamladın · ' : 'Süre doldu · ') + 'Seviye ' + (tur.m.seviye + 1) + ' · ' + tur.sv.ad;
@@ -357,14 +382,19 @@ function sonucGoster() {
   $('#sDetay').innerHTML = '<span>Doğru</span><span>' + Object.keys(k.dogru).length + ' / ' + toplam + '</span><span>Yanlış deneme</span><span>' + k.yanlis + '</span>' +
     (k.tamam ? '<span>Süre</span><span>' + Math.round((tur.m.sureMs - k.kalanMs) / 1000) + ' sn</span>' : '');
   $('#sSira').innerHTML = ''; $('#sAlt').textContent = 'Sıralama tahtada açılınca burada da görünecek.';
+  sonucKoduKur(tur.ders, tur.sv, true);
   ekran('eSonuc');
 }
 function siralamaGoster(m) {
   clearInterval(sayac);
   const liste = (m.siralama || []).filter(x => x && typeof x === 'object'), ben_i = liste.findIndex(x => x.id === ben.id);
+  const ders = dersAl(m.ders == null ? 's01' : m.ders), sv = ders.seviyeler[m.seviye];
   if (!document.querySelector('#eSonuc.acik')) {
     $('#sBaslik').textContent = 'Seviye ' + (m.seviye + 1) + ' sıralaması'; const kendi = tur && tur.m.tur === m.tur && tur.kay.gonderildi ? tur.kay.puan : null; $('#sPuan').textContent = kendi != null ? kendi : (ben_i >= 0 ? tamsayi(liste[ben_i].turPuan, 0, 1000) : 0); $('#sDetay').innerHTML = '';
+    sonucKoduKur(ders, sv, true);
     ekran('eSonuc');
+  } else {
+    sonucKoduKur(ders, sv, false);
   }
   $('#sSira').innerHTML = '<label>Sıralama (toplam puan)</label>' + liste.slice(0, 5).map((x, i) =>
     '<div class="sira' + (x.id === ben.id ? ' ben' : '') + '"><b>' + (i + 1) + '</b><span>' + esc(temizAd(x.ad)) + '</span><em>' + tamsayi(x.toplam, 0, 1e6) + '</em></div>').join('') +
