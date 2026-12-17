@@ -163,7 +163,7 @@ input.kod{font:700 28px var(--mono);letter-spacing:8px;text-align:center}
 
 <script src="ayar.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
-<script src="ortak.js?v=20261210b"></script>
+<script src="ortak.js?v=20261217"></script>
 <script>
 const $ = s => document.querySelector(s);
 const ekran = id => { document.querySelectorAll('.ekran').forEach(e => e.classList.toggle('acik', e.id === id)); window.scrollTo(0, 0); };
@@ -208,6 +208,7 @@ function mesaj(m) {
   if (m.asama === 'oyun' && !(Number.isInteger(m.seviye) && ders.seviyeler[m.seviye] && Number.isInteger(m.tur) && m.tur > 0 &&
       Number.isFinite(m.bitis) && Number.isFinite(m.sureMs) && m.sureMs > 0 && m.sureMs <= 600000)) return;
   if (m.asama === 'siralama' && m.siralama != null && !Array.isArray(m.siralama)) return;
+  if (m.ipucusuz != null && typeof m.ipucusuz !== 'boolean') return;
   // oynanan turda saat farkı sabittir: sahte bir mesaj süreyi kaydıramaz
   if (tur && m.asama === 'oyun' && tur.anahtar === turAnahtari(m) && Math.abs(Date.now() - m.simdi - saatFark) > 60000) return;
   durum = m;
@@ -228,7 +229,7 @@ function oyunAc(m, ders) {
   saatFark = Date.now() - m.simdi;
   tur = {anahtar, m, ders, sv, kay, aktif: null};
   if (kay.gonderildi) return sonucGoster();
-  $('#oBaslik').textContent = 'Seviye ' + (m.seviye + 1) + ' · ' + sv.ad; $('#oKonu').textContent = sv.konu;
+  $('#oBaslik').textContent = 'Seviye ' + (m.seviye + 1) + ' · ' + sv.ad + (m.ipucusuz ? ' · İpucusuz' : ''); $('#oKonu').textContent = sv.konu;
   const tip = sv.tip || 'bosluk';
   ekran('eOyun');
   if (tip === 'sirala') siralaKur(); else if (tip === 'hata') hataKur(); else if (tip === 'tahmin') tahminKur(); else boslukKur(m, sv, kay);
@@ -323,7 +324,7 @@ function parcaya(p) {
     mesajYaz('ok', 'Doğru: ' + c, b.neden); titret(30);
   } else {
     tur.kay.yanlis++; tur.kay.yanlisYer[id] = c; yerlestirGoster(id, c, false); yanlisGonder(id, c);
-    mesajYaz('bad', 'İpucu', b.ipucu + ' Kırmızı parçaya dokunup geri al.'); titret([60, 40, 60]);
+    mesajYaz('bad', tur.m.ipucusuz ? 'Yanlış' : 'İpucu', (tur.m.ipucusuz ? 'Tekrar dene.' : b.ipucu) + ' Kırmızı parçaya dokunup geri al.'); titret([60, 40, 60]);
   }
   if (ilerle()) return;
   aktifSec();
@@ -456,7 +457,7 @@ function siraSec(i, b) {
     const kalan = siraSatirlari(tur.sv, kod).filter(s => !kay.dizi.includes(s));
     const hedef = kalan.includes(c) ? c : (kalan.find(s => metin(s) === metin(c)) ?? c);
     yanlisGonder(kay.dizi.length, hedef);
-    mesajYaz('bad', 'İpucu', (tur.sv.ipucu || {})[bekleyen[0]] || 'Sıradaki satır bu değil.');
+    mesajYaz('bad', tur.m.ipucusuz ? 'Yanlış' : 'İpucu', tur.m.ipucusuz ? 'Sıradaki satır bu değil. Tekrar dene.' : ((tur.sv.ipucu || {})[bekleyen[0]] || 'Sıradaki satır bu değil.'));
     return;
   }
   kay.dizi.push(yer); kay.kul.push(i); kay.dogru[kay.dizi.length - 1] = true;
@@ -491,7 +492,7 @@ function hataSatir(i, r) {
     setTimeout(() => r.scrollIntoView({block: 'center', behavior: 'smooth'}), 50);
   } else {
     yanlisSay(); yanlisGonder(adimTamam(), 'satir:' + i); r.classList.remove('yanlis-satir'); void r.offsetWidth; r.classList.add('yanlis-satir');
-    mesajYaz('bad', 'Bu satır doğru · İpucu', so.ipucu);
+    mesajYaz('bad', tur.m.ipucusuz ? 'Bu satır doğru · Tekrar dene' : 'Bu satır doğru · İpucu', tur.m.ipucusuz ? so.belirti : so.ipucu);
   }
 }
 function hataSecenekler() {
@@ -551,7 +552,7 @@ function tahminSec(b) {
     yanlisSay(); const idx = so.secenek.indexOf(o); if (idx >= 1) yanlisGonder(q, idx);
     ((kay.elendi = kay.elendi || {})[q] = kay.elendi[q] || []).push(o); kaydet();
     b.classList.add('elendi');
-    mesajYaz('bad', 'İpucu', so.ipucu);
+    mesajYaz('bad', tur.m.ipucusuz ? 'Yanlış · Tekrar dene' : 'İpucu', tur.m.ipucusuz ? so.soru : so.ipucu);
   }
 }
 

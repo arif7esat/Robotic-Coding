@@ -39,7 +39,9 @@ h2{margin:0 0 4px;font-size:24px}.alt{color:var(--muted);margin-bottom:16px}
 .sv span{font-size:13px;color:var(--muted)}
 .sv.secili{border-color:#1d232b;box-shadow:0 0 0 3px rgba(29,35,43,.12)}
 .sv.oynandi{background:#f1fbf5}
-.ayarlar{display:flex;align-items:center;gap:14px;margin:18px 0 0}
+.ayarlar{display:flex;align-items:center;gap:14px;margin:18px 0 0;flex-wrap:wrap}
+.mod-chk{display:inline-flex;align-items:center;gap:8px;height:54px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:700;font-size:15px;cursor:pointer;user-select:none}
+.mod-chk input{width:19px;height:19px;accent-color:#d6342c;cursor:pointer}
 select{height:54px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 14px;font-weight:700}
 .buyuk{height:58px;border:0;border-radius:14px;padding:0 28px;font-weight:800;font-size:18px;background:#1d232b;color:#fff}
 .buyuk.yesil{background:var(--ok)}.buyuk.gri{background:#e2dfd7;color:var(--ink)}
@@ -123,6 +125,7 @@ select{height:54px;border:1px solid var(--line);border-radius:12px;background:#f
       <div class="seviyeler" id="seviyeler"></div>
       <div class="ayarlar">
         <select id="sure"><option value="60">60 saniye</option><option value="90" selected>90 saniye</option><option value="120">120 saniye</option><option value="150">150 saniye</option><option value="180">180 saniye</option></select>
+        <label class="mod-chk"><input type="checkbox" id="ipucusuz"> İpucusuz mod</label>
         <button class="buyuk yesil" id="baslat">Seviyeyi başlat</button>
         <button class="buyuk gri" id="genelSira">Genel sıralama</button>
       </div>
@@ -161,7 +164,7 @@ select{height:54px;border:1px solid var(--line);border-radius:12px;background:#f
 
 <script src="ayar.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
-<script src="ortak.js?v=20261210b"></script>
+<script src="ortak.js?v=20261217"></script>
 <script>
 const $ = s => document.querySelector(s);
 /* Durum her değişiklikte kaydedilir: sayfa yenilenince ya da geri gelince kaldığı yerden devam eder. */
@@ -213,12 +216,12 @@ function temizDurum(d) {
   }
   return {oda: d.oda, ders: dersId, oyuncular: oy, tur: tamsayi(d.tur, 0, 1e6), seviye: tamsayi(d.seviye, 0, dObj.seviyeler.length - 1),
     sureMs: tamsayi(d.sureMs, 10000, 600000), bitis: tamsayi(d.bitis, 0, 1e15), asama: ['bekle', 'oyun', 'siralama'].includes(d.asama) ? d.asama : 'bekle',
-    oynanan, hatalar};
+    oynanan, hatalar, ipucusuz: d.ipucusuz === true};
 }
 function yeniDurum(oda) {
   const urlDers = new URLSearchParams(location.search).get('ders');
   const ders = gecerliDers(urlDers) ? urlDers : VARSAYILAN_DERS;
-  return {oda: oda || String(1000 + Math.floor(Math.random() * 9000)), ders, oyuncular: {}, tur: 0, seviye: 0, sureMs: 90000, bitis: 0, asama: 'bekle', oynanan: {}, hatalar: null};
+  return {oda: oda || String(1000 + Math.floor(Math.random() * 9000)), ders, oyuncular: {}, tur: 0, seviye: 0, sureMs: 90000, bitis: 0, asama: 'bekle', oynanan: {}, hatalar: null, ipucusuz: false};
 }
 const kaydet = () => kayit.yaz('ky-ogretmen', D);
 let ag = null, sayac = null;
@@ -233,7 +236,7 @@ const yayinlaSonra = () => { if (yayinZ) return; yayinZ = setTimeout(() => { yay
 
 function baslatBaglanti() {
   $('#odaKod').textContent = D.oda;
-  const url = new URL('index.html?oda=' + D.oda + '&v=5', location.href).href;
+  const url = new URL('index.html?oda=' + D.oda + '&v=6', location.href).href;
   $('#url').textContent = url;
   $('#qr').src = 'https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=0&data=' + encodeURIComponent(url);
   ag = baglan(D.oda, mesaj, st => {
@@ -305,7 +308,7 @@ function yayinla() {
   if (!ag) return;
   const oy = {}; Object.values(D.oyuncular).forEach(o => oy[o.id] = {toplam: o.toplam});
   ag.gonder({t: 'durum', asama: D.asama, ders: D.ders, tur: D.tur, seviye: D.seviye, sureMs: D.sureMs, bitis: D.bitis, simdi: Date.now(),
-    siralama: D.asama === 'siralama' ? siralamaListesi() : null, oyuncular: oy});
+    ipucusuz: D.ipucusuz === true, siralama: D.asama === 'siralama' ? siralamaListesi() : null, oyuncular: oy});
 }
 setInterval(() => { yayinla(); ciz(); }, 4000);          // geç katılan ya da sayfayı yenileyen telefonlar yakalasın
 
@@ -321,8 +324,11 @@ $('#dersSec').onchange = () => {
   D.seviye = 0; seviyeyiSec(0); kaydet(); yayinla(); ciz();
 };
 seviyeyiSec(secilen);
+$('#ipucusuz').checked = D.ipucusuz === true;
+$('#ipucusuz').onchange = () => { D.ipucusuz = $('#ipucusuz').checked; kaydet(); };
 $('#baslat').onclick = () => {
   inceleAcik = false; yanlisGoren = new Set();
+  D.ipucusuz = $('#ipucusuz').checked;
   D.tur += 1; D.seviye = secilen; D.sureMs = +$('#sure').value * 1000; D.bitis = Date.now() + D.sureMs + 1500; D.asama = 'oyun';
   D.hatalar = {tur: D.tur, ders: D.ders, seviye: D.seviye, kayit: {}};
   D.oynanan[D.ders] = D.oynanan[D.ders] || [];
@@ -423,15 +429,17 @@ function ciz() {
   $('#vIncele').classList.toggle('gizli', !incele);
   $('#inceleBtn').classList.toggle('gizli', !(D.hatalar && D.hatalar.tur > 0));
   const ders = dersAl(D.ders), svler = ders.seviyeler, oyn = D.oynanan[D.ders] || [];
+  const grupAd = s => s.grup || TIP_AD[s.tip];
   if (D.asama === 'bekle') {
     $('#dersSec').value = D.ders;
     $('#dersDosya').textContent = ders.kod.dosya;
-    $('#seviyeler').innerHTML = svler.map((s, i) => (i === 0 || svler[i - 1].tip !== s.tip ? '<div class="grup">' + esc(TIP_AD[s.tip]) + '</div>' : '') + '<button class="sv' + (i === secilen ? ' secili' : '') + (oyn.includes(i) ? ' oynandi' : '') + '" data-i="' + i + '"><b>SEVİYE ' + (i + 1) + '</b><strong>' + esc(s.ad) + '</strong><span>' + esc(s.konu) + '</span></button>').join('');
+    $('#ipucusuz').checked = D.ipucusuz === true;
+    $('#seviyeler').innerHTML = svler.map((s, i) => (i === 0 || grupAd(svler[i - 1]) !== grupAd(s) ? '<div class="grup">' + esc(grupAd(s)) + '</div>' : '') + '<button class="sv' + (i === secilen ? ' secili' : '') + (oyn.includes(i) ? ' oynandi' : '') + '" data-i="' + i + '"><b>SEVİYE ' + (i + 1) + '</b><strong>' + esc(s.ad) + '</strong><span>' + esc(s.konu) + '</span></button>').join('');
     document.querySelectorAll('.sv').forEach(b => b.onclick = () => { seviyeyiSec(+b.dataset.i); ciz(); });
   }
   if (D.asama === 'oyun') {
     const sv = svler[D.seviye];
-    $('#oBaslik').textContent = ders.ad + ' · Seviye ' + (D.seviye + 1) + ' · ' + TIP_AD[sv.tip] + ' · ' + sv.ad; $('#oAlt').textContent = sv.konu;
+    $('#oBaslik').textContent = ders.ad + ' · Seviye ' + (D.seviye + 1) + ' · ' + grupAd(sv) + ' · ' + sv.ad + (D.ipucusuz ? ' · İpucusuz' : ''); $('#oAlt').textContent = sv.konu;
     const akt = aktifOyuncular(), biten = akt.filter(o => (o.turlar[D.tur] || {}).bitti).length;
     $('#oAlt').textContent = sv.konu + ' · ' + biten + ' / ' + akt.length + ' kişi bitirdi';
     $('#ilerleme').innerHTML = akt.sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(o => { const t = o.turlar[D.tur] || {}, top = t.toplam || adimSayisi(sv, ders.kod);

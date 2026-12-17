@@ -57,7 +57,7 @@ const SEVIYELER = [
       {s: 10, m: 'loop', k: 'fn', ipucu: 'Sonsuza kadar tekrar eden fonksiyonun adı.', neden: 'loop sürekli tekrar eder: ölç, karar ver, tekrar.'},
       {s: 19, m: ';', k: 'op', ipucu: 'Her komut bir işaretle biter, Türkçedeki nokta gibi.', neden: 'Noktalı virgül komutun bittiğini söyler.'}
     ],
-    yanlis: [[':', 'op'], ['[', 'op'], ['main', 'fn'], ['start', 'fn']]
+    yanlis: [[':', 'op'], ['(', 'op'], ['Void', 'type'], ['Setup', 'fn']]
   },
   {
     tip: 'bosluk', sure: 90, ad: 'Değişkenler', konu: 'Kutular: const, int, =',
@@ -68,7 +68,7 @@ const SEVIYELER = [
       {s: 7, m: 'ortam', k: 'num', ipucu: 'Bir satır yukarıda açılıştaki ışığı hangi kutuya koyduk?', neden: 'Açılıştaki ışığın yarısı eşik olur.'},
       {s: 13, m: 'isik', k: 'num', ipucu: 'Şu anki ışık değerini tutan kutu. Tırnak yok!', neden: 'Şu anki ışık, eşikle karşılaştırılıyor.'}
     ],
-    yanlis: [['==', 'op'], ['bool', 'type'], ['void', 'type'], ['"isik"', 'num']]
+    yanlis: [['==', 'op'], ['bool', 'type'], ['esik', 'num'], ['"isik"', 'num']]
   },
   {
     tip: 'bosluk', sure: 90, ad: 'Sensör', konu: 'Işığı ölçmek: analogRead, pinler',
@@ -79,7 +79,7 @@ const SEVIYELER = [
       {s: 11, m: 'LDR_PIN', k: 'pin', ipucu: 'Hangi pini ölçüyoruz? En üstte ona bir isim vermiştik.', neden: 'Pinin adını kullanınca kod okunur olur.'},
       {s: 7, m: '2', k: 'num', ipucu: 'Eşik, ortam ışığının YARISI olacak. Yarısı için neye bölünür?', neden: 'Ortamın yarısından az ışık = karanlık.'}
     ],
-    yanlis: [['digitalRead', 'fn'], ['A3', 'pin'], ['13', 'pin'], ['BUZZER', 'pin']]
+    yanlis: [['digitalRead', 'fn'], ['0', 'num'], ['5', 'num'], ['BUZZER', 'pin']]
   },
   {
     tip: 'bosluk', sure: 90, ad: 'Karar', konu: 'if / else: aydınlıksa öt, değilse sus',
@@ -89,7 +89,7 @@ const SEVIYELER = [
       {s: 15, m: 'else', k: 'fn', ipucu: '"DEĞİLSE" demek istiyoruz.', neden: 'else = değilse: karanlıksa bu kısım çalışır.'},
       {s: 16, m: 'noTone', k: 'fn', ipucu: 'Karanlıkta buzzer\'ı SUSTURAN komut.', neden: 'noTone buzzer\'ı susturur.'}
     ],
-    yanlis: [['<', 'op'], ['while', 'fn'], ['tone', 'fn'], ['then', 'fn']]
+    yanlis: [['<', 'op'], ['>=', 'op'], ['while', 'fn'], ['tone', 'fn']]
   },
   {
     tip: 'bosluk', sure: 90, ad: 'Ses ve zaman', konu: 'tone, frekans, delay',
@@ -99,7 +99,7 @@ const SEVIYELER = [
       {s: 14, m: '1000', k: 'num', ipucu: 'Saniyede kaç titreşim? Duyulabilen, net bir ses: bin.', neden: '1000 Hz: saniyede 1000 titreşim.'},
       {s: 19, m: 'delay', k: 'fn', ipucu: 'Bir sonraki ölçümden önce biraz BEKLE.', neden: 'delay(50): 50 milisaniye bekle, sonra loop baştan.'}
     ],
-    yanlis: [['noTone', 'fn'], ['LDR_PIN', 'pin'], ['analogWrite', 'fn'], ['1', 'num']]
+    yanlis: [['noTone', 'fn'], ['LDR_PIN', 'pin'], ['analogWrite', 'fn'], ['50', 'num']]
   },
   {
     tip: 'bosluk', sure: 150, ad: 'Usta', konu: 'Hepsi bir arada: 10 boşluk',
@@ -115,7 +115,7 @@ const SEVIYELER = [
       {s: 16, m: 'noTone', k: 'fn', ipucu: 'Karanlıkta susturan komut.', neden: 'noTone sesi keser.'},
       {s: 19, m: '50', k: 'num', ipucu: 'Kısa bir bekleme: saniyenin 20\'de biri kaç milisaniye?', neden: '1000 / 20 = 50 ms.'}
     ],
-    yanlis: [['*', 'op'], ['digitalRead', 'fn'], ['<', 'op'], ['setup', 'fn']]
+    yanlis: [['*', 'op'], ['>=', 'op'], ['digitalRead', 'fn'], ['ortam', 'num']]
   },
 
   /* ---------- SATIRLARI SIRALA ----------
@@ -233,7 +233,7 @@ const SEVIYELER = [
     sorular: [
       {vurgu: [6, 7], soru: 'Kart açıldığında LDR 800 ölçtü. esik kaç olur?', secenek: ['400', '800', '1600', '2'],
         ipucu: 'esik = ortam / 2. Ortam 800 ise?', neden: '800 / 2 = 400. Işık 400\'ün üstündeyse aydınlık sayılır.'},
-      {vurgu: [13, 14], soru: 'esik = 400. Şu an LDR 650 ölçüyor. Ne olur?', secenek: ['Buzzer öter', 'Buzzer susar', 'Kart yeniden başlar', 'Ses yavaşça azalır'],
+      {vurgu: [13, 14], soru: 'esik = 400. Şu an LDR 650 ölçüyor. Ne olur?', secenek: ['Buzzer öter', 'Buzzer susar', 'Buzzer 1 kez bip yapıp susar', 'Ses yavaşça azalır'],
         ipucu: '650, 400\'den büyük mü? Parantez doğruysa if kısmı çalışır.', neden: '650 > 400 doğru: if kısmı çalışır, tone ile ses çıkar.'},
       {vurgu: [13], soru: 'esik = 400. LDR tam 400 ölçerse ne olur?', secenek: ['Buzzer susar', 'Buzzer öter', 'Kod hata verir', 'Buzzer yarım sesle öter'],
         ipucu: 'Dikkat: işaret > (büyük). 400, 400\'den BÜYÜK mü?', neden: '400 > 400 yanlış: eşitse karanlık sayılır, else çalışır, ses yok.'},
@@ -270,7 +270,7 @@ const SEVIYELER = [
         secenek: ['Eşik çok düşük kalır: LDR\'yi elinle kapatsan da susmaz', 'Normal çalışır', 'Hiç ses çıkmaz', 'Ses ters çalışır'],
         ipucu: 'Eşik açılışta ölçülür. Açılışta ışık azsa eşik ne olur?', neden: 'Açılışta ölçüm küçük (ör. 150) → eşik 75. Elle kapatınca bile ışık 75\'in üstünde kalır. Çözüm: LDR açıkken RESET\'e bas.'},
       {vurgu: [7], soru: 'Ders ortasında perdeler kapandı, oda yarıdan fazla karardı. Ne olur?',
-        secenek: ['Buzzer hep susar; RESET\'e basmak gerekir', 'Kod eşiği kendisi günceller', 'Buzzer hep öter', 'Kart kapanır'],
+        secenek: ['Buzzer hep susar; RESET\'e basmak gerekir', 'Kod eşiği kendisi günceller', 'Buzzer hep öter', 'Buzzer daha kalın tonda öter'],
         ipucu: 'Eşik ne zaman hesaplanıyordu? Sonra hiç değişiyor mu?', neden: 'Eşik sadece açılışta hesaplanır. Oda yarıdan fazla kararınca ışık hep eşiğin altında kalır. RESET yeni eşiği ölçer.'},
       {vurgu: [1], soru: 'Buzzer\'ı A5 yerine 8 numaralı pine taktın ve kodda BUZZER = 8 yazdın. Ne olur?',
         secenek: ['Aynen çalışır', 'Hiç ses çıkmaz', 'Ses ters çalışır', 'Kod hata verir'],
@@ -279,8 +279,66 @@ const SEVIYELER = [
         secenek: ['0 ile 1023', '0 ile 255', '0 ile 100', '0 ile 5'],
         ipucu: 'Arduino UNO 0-5 V\'u 1024 basamağa böler.', neden: '1024 basamak: 0, 1, 2 ... 1023.'},
       {vurgu: [11], soru: 'LDR\'nin 5V\'a giden bacağı breadboard\'dan çıktı. A0 ne ölçer?',
-        secenek: ['0\'a yakın: karanlık sayılır, ses yok', '1023: hep öter', 'Hiçbir şey değişmez', 'Kart yanar'],
+        secenek: ['0\'a yakın: karanlık sayılır, ses yok', '1023: hep öter', 'Hiçbir şey değişmez', 'Rastgele sayılar okur, buzzer titrer'],
         ipucu: '5V gelmezse A0 sadece 10k direnç üzerinden nereye bağlı kalır?', neden: '5V gelmeyince A0, 10k üzerinden GND\'ye bağlı kalır: ölçüm 0\'a yakın, karanlık sayılır.'}
+    ]
+  },
+
+  /* ---------- TUZAK TURU (S01 · SEVİYE 16–18) ---------- */
+  {
+    tip: 'bosluk', grup: 'Tuzak Turu', sure: 150, ad: 'Sinsi ikizler', konu: 'Birbirine benzeyen gerçek komutlar',
+    bosluk: [
+      {s: 0, m: 'A0', k: 'pin', ipucu: 'Analog 0 ile dijital 0 farklı pinlerdir!', neden: 'LDR analog pin A0\'a bağlıdır; 0 yazarsan dijital 0 (RX) olur.'},
+      {s: 3, m: 'int', k: 'type', ipucu: 'esik 0–1023 arası tam sayı tutar; true/false değil.', neden: 'int tam sayı tutar; bool sadece 0/1 tutabilir.'},
+      {s: 6, m: 'analogRead', k: 'fn', ipucu: 'Işık miktarını (0–1023) ölçen komut.', neden: 'analogRead 0–1023 arası ölçer; digitalRead sadece 0/1 verir.'},
+      {s: 7, m: '=', k: 'op', ipucu: 'Eşit mi diye sormuyoruz, sağdaki değeri esik kutusuna KOYUYORUZ.', neden: 'Tek = atama yapar; == karşılaştırır.'},
+      {s: 7, m: 'ortam', k: 'num', ipucu: 'Açılışta ölçtüğümüz ışığın yarısını alıyoruz.', neden: 'ortam açılış ölçümüdür; esik = ortam / 2.'},
+      {s: 11, m: 'isik', k: 'num', ipucu: 'loop içinde şu anki ışığı tutan kutu.', neden: 'isik o anki ölçümü tutar; esik ile karşılaştırılır.'},
+      {s: 13, m: '>', k: 'op', ipucu: 'Dikkat: tam eşitken karanlık sayılıyor! > mı, >= mı?', neden: 'Eşitlik karanlık sayıldığı için > kullanılır, >= değil.'},
+      {s: 14, m: 'tone', k: 'fn', ipucu: 'Aydınlıkta buzzer\'dan ses çıkaran komut.', neden: 'tone(BUZZER, 1000) sesi başlatır.'}
+    ],
+    yanlis: [['0', 'num'], ['bool', 'type'], ['digitalRead', 'fn'], ['==', 'op'], ['>=', 'op'], ['esik', 'num']]
+  },
+  {
+    tip: 'hata', grup: 'Tuzak Turu', sure: 150, ad: 'Görünmez hatalar', konu: 'Derlenir ama sinsi bir tuzak var',
+    sorular: [
+      {s: 7, bozuk: '  int esik = ortam / 2;', dogru: 'esik = ortam / 2;', secenek: ['const int esik = ortam / 2;', 'esik == ortam / 2;', 'int esik = ortam * 2;'],
+        belirti: 'Kod hatasız yüklendi! Ama LDR\'yi elinle kapatsan bile buzzer neredeyse hiç susmuyor.',
+        ipucu: 'setup içinde yeni bir yerel kutu açılmış; en üstteki global esik hep 0 kalıyor!',
+        neden: 'Başa tekrar int yazınca setup içinde yeni yerel esik oluşur ve silinir; global esik 0 kalır.'},
+      {s: 13, bozuk: '  if (isik = esik) {', dogru: 'if (isik > esik) {', secenek: ['if (isik == esik) {', 'if (isik != esik) {', 'if (isik < esik) {'],
+        belirti: 'Kod hatasız yüklendi! Ama elini LDR\'ye koysan da çeksen de buzzer sürekli ötüyor.',
+        ipucu: 'Karar satırında karşılaştırma yerine atama yapılmış!',
+        neden: 'Tek = atama yapar ve esik değerini (sıfırdan büyük = doğru) döndürür; buzzer hep öter.'},
+      {s: 6, bozuk: '  int ortam = digitalRead(LDR_PIN);', dogru: 'int ortam = analogRead(LDR_PIN);', secenek: ['int ortam = digitalRead(A0);', 'int ortam = analogRead(BUZZER);', 'int ortam = LDR_PIN;'],
+        belirti: 'Kod hatasız yüklendi! Ama esik hep 0 çıkıyor, karanlıkta bile buzzer susmuyor.',
+        ipucu: 'Açılışta ışık 0–1023 olarak mı ölçülüyor, yoksa sadece 0/1 olarak mı?',
+        neden: 'digitalRead sadece 0 veya 1 verir; tam sayı bölmesinde 1 / 2 = 0 olduğu için esik hep 0 kalır.'}
+    ]
+  },
+  {
+    tip: 'tahmin', grup: 'Tuzak Turu', sure: 150, ad: 'Arduino gibi düşün', konu: 'Kodu kafanda adım adım çalıştır',
+    sorular: [
+      {vurgu: [6, 7, 13], soru: 'Oda ışığı 600 iken kartı açtın. Işık sırasıyla 300 → 301 → 300 oldu. Buzzer sırasıyla ne yapar?',
+        secenek: ['Susar → Öter → Susar', 'Öter → Öter → Öter', 'Öter → Susar → Öter', 'Susar → Susar → Öter'],
+        ipucu: 'esik = 600 / 2 = 300. Şimdi tek tek sor: 300 > 300? 301 > 300? 300 > 300?',
+        neden: 'esik = 300. 300 > 300 yanlış (susar), 301 > 300 doğru (öter), 300 > 300 yanlış (susar).'},
+      {vurgu: [6, 7, 13], soru: 'Kart açılırken LDR 801 ölçtü. esik kaç olur ve LDR 400 ölçerse ne olur?',
+        secenek: ['esik = 400, buzzer susar', 'esik = 400.5, buzzer susar', 'esik = 401, buzzer öter', 'esik = 400, buzzer öter'],
+        ipucu: 'esik bir int (tam sayı). 801 / 2 işleminde küsurat atılır!',
+        neden: 'Tam sayı bölmesinde 801 / 2 = 400 (küsurat atılır). 400 > 400 yanlış olduğu için buzzer susar.'},
+      {degis: {s: 7, yeni: '  int esik = ortam / 2;'}, soru: 'Açılışta ortam 800. Sonra elinle kapattın, LDR 120 ölçüyor. Ne olur?',
+        secenek: ['Global esik 0 kaldığı için 120 > 0 doğru olur: buzzer öter', '120 < 400 olduğu için buzzer susar', 'Kod derleme hatası verir', 'Buzzer sadece 1 kez bip yapar'],
+        ipucu: 'setup içinde "int esik" yazınca en üstteki esik değişir mi?',
+        neden: 'Başa int yazınca yerel değişken oluşur; global esik 0 kalır. 120 > 0 doğru → buzzer öter.'},
+      {degis: {s: 13, yeni: '  if (isik >= esik) {'}, soru: 'esik = 400. LDR sırasıyla 400 → 399 → 400 ölçerse buzzer sırasıyla ne yapar?',
+        secenek: ['Öter → Susar → Öter', 'Susar → Susar → Susar', 'Susar → Öter → Susar', 'Öter → Öter → Öter'],
+        ipucu: '>= "büyük ya da EŞİT" demektir. 400 >= 400 doğru mu?',
+        neden: '400 >= 400 doğru (öter), 399 >= 400 yanlış (susar), 400 >= 400 doğru (öter).'},
+      {degis: {s: 14, yeni: '    tone(BUZZER, 1000, 10);'}, soru: 'tone\'a 3. parametre (10 ms süre) ekledik, altta delay(50) var. Aydınlıkta ne duyarsın?',
+        secenek: ['Sürekli ses yerine saniyede ~20 kez kesik kesik bip/tık sesi', 'Sürekli düz 1000 Hz ses', 'Hiç ses çıkmaz', '10 saniye çalıp tamamen susar'],
+        ipucu: 'Ses 10 ms çalıp kendiliğinden duracak, sonra 40 ms daha delay bekleyecek...',
+        neden: 'Her 50 ms\'lik turda ses sadece 10 ms çalıp 40 ms susar: saniyede ~20 kez kesik ses duyulur.'}
     ]
   }
 ];
@@ -348,7 +406,7 @@ const SEVIYELER_B01 = [
       {s: 21, m: 'loop', k: 'fn', ipucu: 'Sonsuza kadar tekrar eden fonksiyonun adı.', neden: 'loop sürekli tekrar eder: butonları durmadan okur.'},
       {s: 41, m: ';', k: 'op', ipucu: 'Her komut bir işaretle biter, Türkçedeki nokta gibi.', neden: 'Noktalı virgül komutun bittiğini söyler.'}
     ],
-    yanlis: [[':', 'op'], ['[', 'op'], ['main', 'fn'], ['start', 'fn']]
+    yanlis: [[':', 'op'], ['(', 'op'], ['Void', 'type'], ['Setup', 'fn']]
   },
   {
     tip: 'bosluk', sure: 90, ad: 'Pinler ve Sabitler', konu: 'const, int, bool, pin numaraları',
@@ -359,7 +417,7 @@ const SEVIYELER_B01 = [
       {s: 4, m: '2', k: 'num', ipucu: '1. buton hangi dijital pinde? (Butonlar 2, 3, 4)', neden: '1. buton (Yeşil) 2 numaralı pinde.'},
       {s: 8, m: 'bool', k: 'type', ipucu: 'Sadece true (yanık) ya da false (sönük) tutan kutunun türü.', neden: 'bool mantıksal kutudur: sadece doğru/yanlış tutar.'}
     ],
-    yanlis: [['void', 'type'], ['A0', 'pin'], ['==', 'op'], ['true', 'num']]
+    yanlis: [['float', 'type'], ['A2', 'pin'], ['8', 'num'], ['true', 'num']]
   },
   {
     tip: 'bosluk', sure: 90, ad: 'setup ve INPUT_PULLUP', konu: 'pinMode, OUTPUT, INPUT_PULLUP',
@@ -370,7 +428,7 @@ const SEVIYELER_B01 = [
       {s: 17, m: 'BTN_SARI', k: 'pin', ipucu: '2. butonun adı. En üstte ona isim vermiştik.', neden: 'Pinin adını yazmak kodu okunur yapar.'},
       {s: 18, m: 'INPUT_PULLUP', k: 'pin', ipucu: '3. buton da dirençsiz bağlı. Hangi mod gerekli?', neden: 'Üç buton da INPUT_PULLUP ile çalışır.'}
     ],
-    yanlis: [['INPUT', 'pin'], ['HIGH', 'num'], ['digitalWrite', 'fn'], ['LED_SARI', 'pin']]
+    yanlis: [['INPUT', 'pin'], ['HIGH', 'num'], ['digitalRead', 'fn'], ['LED_SARI', 'pin']]
   },
   {
     tip: 'bosluk', sure: 90, ad: 'Buzdolabı ve Kapı Zili', konu: 'digitalRead, digitalWrite, HIGH / LOW',
@@ -381,7 +439,7 @@ const SEVIYELER_B01 = [
       {s: 31, m: 'else', k: 'fn', ipucu: '"Değilse": butona basıldıysa Sarı LED sönsün.', neden: 'else = değilse.'},
       {s: 35, m: 'LOW', k: 'num', ipucu: 'Kırmızı LED kapı zili: butona BASILINCA yanar. Basılınca pin ne olur?', neden: 'Basılınca buton pini GND\'ye bağlar, yani LOW olur.'}
     ],
-    yanlis: [['analogRead', 'fn'], ['OUTPUT', 'pin'], ['=', 'op'], ['while', 'fn']]
+    yanlis: [['analogRead', 'fn'], ['OUTPUT', 'pin'], ['pinMode', 'fn'], ['while', 'fn']]
   },
   {
     tip: 'bosluk', sure: 120, ad: 'Lamba Anahtarı', konu: 'Kenar yakalama: &&, !, onceki, simdi',
@@ -392,7 +450,7 @@ const SEVIYELER_B01 = [
       {s: 26, m: 'simdi', k: 'num', ipucu: 'Bir sonraki tur için şimdiki durumu "onceki" kutusuna kaydet.', neden: 'onceki = simdi olmazsa basma anı tekrar yakalanamaz.'},
       {s: 27, m: 'yesilAcik', k: 'num', ipucu: 'Yeşil LED\'in yanık mı sönük mü olduğunu tutan kutu.', neden: 'Arduino\'da true = HIGH, false = LOW olduğu için doğrudan yazılır.'}
     ],
-    yanlis: [['||', 'op'], ['true', 'num'], ['=', 'op'], ['onceki', 'num']]
+    yanlis: [['||', 'op'], ['&', 'op'], ['true', 'num'], ['onceki', 'num']]
   },
   {
     tip: 'bosluk', sure: 150, ad: 'Usta', konu: 'Hepsi bir arada: 10 boşluk',
@@ -408,7 +466,7 @@ const SEVIYELER_B01 = [
       {s: 36, m: 'digitalWrite', k: 'fn', ipucu: 'Kırmızı LED\'i yakan komut.', neden: 'digitalWrite pine HIGH/LOW yazar.'},
       {s: 41, m: '30', k: 'num', ipucu: 'Buton sıçramasını temizleyen kısa bekleme (ms).', neden: 'delay(30) = 30 ms debounce beklemesi.'}
     ],
-    yanlis: [['INPUT', 'pin'], ['||', 'op'], ['analogRead', 'fn'], ['=', 'op']]
+    yanlis: [['INPUT', 'pin'], ['&', 'op'], ['||', 'op'], ['analogRead', 'fn']]
   },
 
   /* ---------- SATIRLARI SIRALA ---------- */
@@ -541,7 +599,7 @@ const SEVIYELER_B01 = [
         secenek: ['1. butona basılı tutarken Yeşil LED hızla yanıp söner', 'Yeşil LED hiç yanmaz', 'Sarı LED bozulur', 'Kod hata verir'],
         ipucu: 'onceki hep HIGH kalır. Basılı tuttuğun her turda koşul ne olur?', neden: 'onceki hep HIGH kaldığı için her 30 ms\'de bir yesilAcik terslenir.'},
       {degis: {s: 12, sil: true}, soru: 'pinMode(LED_YESIL, OUTPUT); satırını silersek ne olur?',
-        secenek: ['Yeşil LED ya hiç yanmaz ya da çok sönük yanar', 'Kart yanar', 'Kırmızı LED de söner', 'Hiçbir şey değişmez'],
+        secenek: ['Yeşil LED ya hiç yanmaz ya da çok sönük yanar', 'Derleyici hata verir, kod yüklenmez', 'Kırmızı LED de söner', 'Hiçbir şey değişmez'],
         ipucu: 'Arduino pinleri açılışta varsayılan olarak INPUT (giriş) başlar.', neden: 'OUTPUT yapılmayan pine digitalWrite HIGH sadece dahili pull-up\'ı açar: LED çok sönük kalır.'}
     ]
   },
@@ -558,11 +616,69 @@ const SEVIYELER_B01 = [
         secenek: ['Hiçbir LED yanmaz ve butonlar çalışmaz', 'Sadece Sarı LED yanar', 'Hepsi sürekli yanar', 'Sadece Yeşil LED çalışır'],
         ipucu: 'Elektrik devresinin tamamlanması için dönüş yolu nereden geçiyor?', neden: 'Hem LED\'ler hem butonlar ortak GND rayına bağlı; dönüş yolu kopunca devre çalışmaz.'},
       {vurgu: [4, 5, 6], soru: '3. butona basılı tutarken aynı anda 1. butona da bastık. Ne olur?',
-        secenek: ['İkisi de bağımsız çalışır: Kırmızı yanar, Yeşil durum değiştirir', 'Kart kilitlenir', 'Sadece ilk basılan çalışır', 'Hepsi söner'],
+        secenek: ['İkisi de bağımsız çalışır: Kırmızı yanar, Yeşil durum değiştirir', 'Yeşil LED yanıp sönmeye başlar', 'Sadece ilk basılan çalışır', 'Hepsi söner'],
         ipucu: 'loop() her turda üç butonu da ayrı ayrı okuyor.', neden: 'Her butonun kendi if bloğu vardır; aynı anda birden fazla butona basılabilir.'},
       {vurgu: [0, 1, 2], soru: 'Bir LED\'i breadboard\'a ters taktık (kısa bacak pine, uzun bacak dirence). Ne olur?',
-        secenek: ['O LED hiç yanmaz ama diğerleri normal çalışır', 'Ters renkte yanar', 'Bütün devre bozulur', 'Arduino reset atar'],
+        secenek: ['O LED hiç yanmaz ama diğerleri normal çalışır', 'Çok sönük yanar', 'Bütün devre bozulur', 'Arduino reset atar'],
         ipucu: 'LED tek yönlü bir parçadır (diyot): akım sadece anottan katota akar.', neden: 'Ters takılan LED akım geçirmez ve yanmaz; 180° çevirmek yeterlidir.'}
+    ]
+  },
+
+  /* ---------- TUZAK TURU (B01 · SEVİYE 16–18) ---------- */
+  {
+    tip: 'bosluk', grup: 'Tuzak Turu', sure: 150, ad: 'Sinsi ikizler', konu: 'Birbirine benzeyen gerçek komutlar',
+    bosluk: [
+      {s: 8, m: 'false', k: 'num', ipucu: 'Yeşil LED kart açılınca sönük başlamalı.', neden: 'false = sönük.'},
+      {s: 16, m: 'INPUT_PULLUP', k: 'pin', ipucu: 'Dirençsiz buton için dahili direnci açan mod hangisi?', neden: 'INPUT_PULLUP pini 5 V\'a çeker; INPUT olsaydı pin parazit okurdu.'},
+      {s: 22, m: 'digitalRead', k: 'fn', ipucu: 'Dijital pin 2\'yi okuyan komut.', neden: 'digitalRead HIGH veya LOW döndürür.'},
+      {s: 23, m: '==', n: 0, k: 'op', ipucu: 'onceki kutusuna değer KOYMUYORUZ, "HIGH\'a eşit mi?" diye soruyoruz.', neden: 'Çift == karşılaştırma yapar; tek = atama yapar.'},
+      {s: 23, m: '&&', k: 'op', ipucu: 'İki koşulun AYNI ANDA doğru olmasını isteyen mantıksal VE operatörü.', neden: '&& mantıksal VE operatörüdür.'},
+      {s: 24, m: '!', k: 'op', ipucu: 'true\'yu false, false\'u true yapan tersleme işareti.', neden: '!yesilAcik her basışta durumu tersler.'},
+      {s: 26, m: 'simdi', k: 'num', ipucu: 'Bir sonraki tur için şimdiki durumu onceki kutusuna yaz.', neden: 'onceki = simdi olmazsa basma anı doğru yakalanmaz.'},
+      {s: 29, m: 'HIGH', k: 'num', ipucu: 'Sarı LED buzdolabı ışığı: buton SERBESTKEN yanar.', neden: 'INPUT_PULLUP\'ta buton serbestken HIGH okunur.'}
+    ],
+    yanlis: [['true', 'num'], ['INPUT', 'pin'], ['analogRead', 'fn'], ['=', 'op'], ['&', 'op'], ['||', 'op'], ['onceki', 'num'], ['LOW', 'num']]
+  },
+  {
+    tip: 'hata', grup: 'Tuzak Turu', sure: 150, ad: 'Görünmez hatalar', konu: 'Derlenir ama sinsi bir tuzak var',
+    sorular: [
+      {s: 23, bozuk: '  if (onceki == HIGH && simdi == LOW); {', dogru: 'if (onceki == HIGH && simdi == LOW) {', secenek: ['if (onceki == HIGH && simdi == LOW): {', 'if (onceki == HIGH || simdi == LOW) {', 'if (onceki = HIGH && simdi == LOW) {'],
+        belirti: 'Kod hatasız yüklendi! Ama 1. butona hiç basmadığımız halde Yeşil LED kendi kendine hızla yanıp sönüyor.',
+        ipucu: 'if satırının sonuna dikkatli bak: fazladan bir bitiş işareti var!',
+        neden: 'if (...); noktalı virgülle biter; alttaki blok koşulsuz her 30 ms\'de çalışır ve Yeşil LED titrer.'},
+      {s: 24, bozuk: '    yesilAcik = !simdi;', dogru: 'yesilAcik = !yesilAcik;', secenek: ['yesilAcik = !onceki;', 'yesilAcik = simdi;', 'yesilAcik = true;'],
+        belirti: 'Kod hatasız yüklendi! 1. butona ilk basışta Yeşil LED yanıyor ama tekrar basınca bir daha hiç sönmüyor.',
+        ipucu: 'Basma anında simdi hep LOW (0). !simdi her seferinde hangi değeri verir?',
+        neden: 'Basma anında simdi hep LOW (0) olduğu için !simdi hep true olur; terslemek için !yesilAcik gerekir.'},
+      {s: 35, bozuk: '  if (BTN_KIRMIZI == LOW) {', dogru: 'if (digitalRead(BTN_KIRMIZI) == LOW) {', secenek: ['if (BTN_KIRMIZI == HIGH) {', 'if (digitalRead(BTN_KIRMIZI) = LOW) {', 'if (digitalRead(LED_KIRMIZI) == LOW) {'],
+        belirti: 'Kod hatasız yüklendi! Kablolar sağlam ama 3. butona ne kadar basarsak basalım Kırmızı LED hiç yanmıyor.',
+        ipucu: 'BTN_KIRMIZI sadece 4 sayısı! Pinin durumunu OKUYAN komut eksik.',
+        neden: 'BTN_KIRMIZI pin numarasıdır (4); 4 == 0 hep yanlıştır. Pini okumak için digitalRead(BTN_KIRMIZI) gerekir.'}
+    ]
+  },
+  {
+    tip: 'tahmin', grup: 'Tuzak Turu', sure: 150, ad: 'Arduino gibi düşün', konu: 'Kodu kafanda adım adım çalıştır',
+    sorular: [
+      {vurgu: [23, 29, 35], soru: 'Kart açıldı. 1. butona 5 kez basıp bıraktın. Şimdi 2. ve 3. butona aynı anda basılı tutuyorsun. Hangi LED\'ler yanık?',
+        secenek: ['Yeşil ve Kırmızı', 'Sadece Kırmızı', 'Yeşil ve Sarı', 'Üçü de yanık'],
+        ipucu: 'Yeşil 5 kez (tek sayı) terslendi; Sarı basılıyken ne olur, Kırmızı basılıyken ne olur?',
+        neden: 'Yeşil 5 basışta yanık kalır; Sarı basılı olduğu için söner; Kırmızı basılı olduğu için yanar → Yeşil ve Kırmızı.'},
+      {vurgu: [22, 23, 26], soru: 'Kart açıldı. 1. butona bastın ve parmağını hiç çekmeden 10 saniye tutuyorsun. Yeşil LED bu 10 saniyede ne yapar?',
+        secenek: ['Bastığın anda yanar ve 10 saniye boyunca sabit yanık kalır', '10 saniye boyunca hızla yanıp söner', '10 saniye sonunda parmağını çekince yanar', 'Hiç yanmaz'],
+        ipucu: 'İlk turda onceki = LOW olur. Sonraki turlarda onceki == HIGH doğru mu?',
+        neden: 'Basma anında 1 kez yanar; sonra onceki = LOW olduğu için basılı tutarken koşul bir daha tetiklenmez.'},
+      {degis: {s: 23, yeni: '  if (onceki == HIGH && simdi == LOW); {'}, soru: 'if satırının sonuna ; koyduk ve hiçbir butona basmıyoruz. Ne olur?',
+        secenek: ['Kod derlenir; Yeşil LED kendi kendine hızla yanıp söner', 'Kod derleme hatası verir, yüklenmez', 'Yeşil LED hiç yanmaz', 'Üç LED de sürekli yanar'],
+        ipucu: 'Bu if\'in else\'i yok! Noktalı virgül boş bir if yapar; süslü parantezdeki kod her turda çalışır.',
+        neden: 'else olmadığı için C++ bunu hatasız derler; yesilAcik = !yesilAcik; her 30 ms\'de koşulsuz çalışır.'},
+      {degis: {s: 23, yeni: '  if (onceki == HIGH || simdi == LOW) {'}, soru: '&& yerine || (VEYA) yazdık, hiçbir butona basmıyoruz. Ne olur?',
+        secenek: ['onceki == HIGH hep doğru olacağı için Yeşil LED kendi kendine hızla yanıp söner', '1. butona basınca normal çalışır', 'Yeşil LED hiç yanmaz', 'Kod hata verir'],
+        ipucu: 'Hiç basmazken onceki kaçtır? VEYA (||) için iki taraftan birinin doğru olması yeter!',
+        neden: 'Hiç basmazken onceki == HIGH her turda doğrudur; || yüzünden yesilAcik her 30 ms\'de terslenir.'},
+      {vurgu: [23, 24], soru: 'Kart açıldı. 1. butona tam 10 kez basıp bıraktın. Yeşil LED şu an ne durumda?',
+        secenek: ['Sönük (çift sayıda terslendi: başlangıç hâline döndü)', 'Yanık', '10 kez yanıp söner', 'Kilitlenir'],
+        ipucu: 'Başlangıç sönük (false). 1. basış yanık, 2. sönük, 3. yanık… 10 çift sayı!',
+        neden: 'Her basış durumu tersler; çift sayıdaki (10) basıştan sonra başlangıç durumu olan sönük hâle döner.'}
     ]
   }
 ];
@@ -693,6 +809,18 @@ function satirDegis(asil, yeni) {
 const PARCA_NEDEN = {
   ':': 'İki nokta (:) Arduino\'da komut bitirmez; derleyici hata verir. Komutlar noktalı virgül (;) ile biter.',
   '[': 'Köşeli parantez ([) dizi içindir; fonksiyon veya if gövdesi süslü parantez ({ }) ile açılır.',
+  '(': 'Normal parantez (() parametre içindir; fonksiyon gövdesi süslü parantez ({ }) ile açılır.',
+  'Void': 'Arduino büyük-küçük harfe duyarlıdır: Void büyük V ile tanınmaz, küçük harfle void olmalı.',
+  'Setup': 'Setup büyük S ile yazılınca başlangıç fonksiyonu sayılmaz; küçük harfle setup olmalı.',
+  'Loop': 'Loop büyük L ile yazılınca ana döngü sayılmaz; küçük harfle loop olmalı.',
+  'esik': 'esik ortamın yarısı olan eşik değeridir; burada gereken kutu bu değil.',
+  '0': '0 dijital pindir (RX); LDR analog pin A0\'a bağlıdır.',
+  '5': '5 dijital pindir; buzzer analog sıradaki A5 pinine bağlıdır.',
+  '>=': '>= "büyük ya da eşit" demektir; tam eşitken karanlık sayıldığı için > kullanılmalıdır.',
+  'float': 'float ondalıklı sayılar içindir; pin numaraları tam sayı (int) olarak tutulur.',
+  'A2': 'A2 analog pindir; 1. buton dijital 2 numaralı pine bağlıdır.',
+  '8': '8 Yeşil LED\'in pinidir; 1. buton 2 numaralı pindedir.',
+  '&': 'Tek & bitsel VE operatörüdür; koşulları birleştirmek için mantıksal VE olan && kullanılır.',
   'main': 'Arduino programında başlangıç fonksiyonu main değil, setup ve loop\'tur.',
   'start': 'Arduino\'da start diye bir fonksiyon yok; açılışta bir kez çalışan fonksiyonun adı setup\'tır.',
   '==': 'Çift eşittir (==) "eşit mi?" diye soru sorar; kutuya değer koymaz. Değer koymak için tek = gerekir.',
@@ -789,6 +917,17 @@ const HATA_SECENEK_NEDEN = {
       { 'int isik = digitalRead(LDR_PIN);': 'digitalRead sadece 0 veya 1 verir; ışık seviyesi (0–1023) ölçülemez.',
         'int isik = analogRead(esik);': 'esik bir pin değil, ışık eşik sayısıdır (ör. 400); analogRead\'e pin adı verilir.',
         'int isik = LDR_PIN;': 'Bu satır sensörü okumaz; sadece A0 pininin numarasını (14) isik kutusuna yazar.' }
+    ],
+    16: [ // Tuzak Turu: Görünmez hatalar (S01 Lv17 -> indeks 16)
+      { 'const int esik = ortam / 2;': 'Başa const int eklemek yine setup içinde yerel bir sabit oluşturur; global esik 0 kalır.',
+        'esik == ortam / 2;': 'Çift == sadece karşılaştırır, esik kutusuna değer koymaz; global esik yine 0 kalır.',
+        'int esik = ortam * 2;': 'Hem yerel değişken oluşturup global esik\'i 0 bırakır hem de bölme yerine çarpma yapar.' },
+      { 'if (isik == esik) {': '== sadece ışık eşiğe tam eşitse (tek bir sayıda) öter; aydınlıkta susar.',
+        'if (isik != esik) {': '!= "eşit değilse" demektir: hem aydınlıkta hem karanlıkta neredeyse her zaman öter.',
+        'if (isik < esik) {': '< koşulu ters çevirir: karanlıkta öter, aydınlıkta susar.' },
+      { 'int ortam = digitalRead(A0);': 'LDR_PIN yerine A0 yazmak sonucu değiştirmez; digitalRead hâlâ sadece 0/1 verir, esik 0 olur.',
+        'int ortam = analogRead(BUZZER);': 'BUZZER ışık sensörü değil ses çıkışıdır; ortam ışığı LDR_PIN\'den okunmalıdır.',
+        'int ortam = LDR_PIN;': 'Bu satır sensörü ölçmez; sadece A0\'ın pin numarasını (14) ortam kutusuna yazar.' }
     ]
   },
   b01: {
@@ -824,6 +963,17 @@ const HATA_SECENEK_NEDEN = {
       { 'delay(30000);': '30000 ms = 30 saniye! Kart yarım dakika boyunca butonlara hiç bakmaz.',
         'delay(-30);': 'delay negatif sayı almaz; çok büyük pozitif sayıya dönüşüp kartı kilitler.',
         'delay(300)': 'Sonunda noktalı virgül (;) eksik olduğu için derlenmez.' }
+    ],
+    16: [ // Tuzak Turu: Görünmez hatalar (B01 Lv17 -> indeks 16)
+      { 'if (onceki == HIGH && simdi == LOW): {': 'C++/Arduino\'da if satırından sonra iki nokta (:) kullanılmaz; derleyici hata verir.',
+        'if (onceki == HIGH || simdi == LOW) {': '|| (VEYA) yüzünden hiç basmazken bile onceki == HIGH hep doğru olur ve Yeşil LED titrer.',
+        'if (onceki = HIGH && simdi == LOW) {': 'Tek = karşılaştırma yapmaz, atama yapar; basma anı doğru yakalanamaz.' },
+      { 'yesilAcik = !onceki;': 'Basma anında onceki hep HIGH (1) olduğu için !onceki hep false olur; Yeşil LED hiç yanmaz.',
+        'yesilAcik = simdi;': 'Basma anında simdi hep LOW (0) olduğu için yesilAcik hep false kalır; hiç yanmaz.',
+        'yesilAcik = true;': 'İlk basışta yanar ama ikinci basışta tekrar sönmez; terslemek için !yesilAcik gerekir.' },
+      { 'if (BTN_KIRMIZI == HIGH) {': 'BTN_KIRMIZI 4 sayısıdır; 4 == 1 yine hep yanlıştır, digitalRead olmadan buton okunmaz.',
+        'if (digitalRead(BTN_KIRMIZI) = LOW) {': 'Tek = fonksiyon sonucuna değer atamaya çalışır; derleyici hata verir.',
+        'if (digitalRead(LED_KIRMIZI) == LOW) {': 'LED_KIRMIZI buton değil, Kırmızı LED\'in pinidir (10); 3. buton BTN_KIRMIZI\'dadır.' }
     ]
   }
 };
@@ -833,7 +983,7 @@ const TAHMIN_YANLIS_NEDEN = {
   s01: {
     12: [ // Kodu oku (seviye 13 -> indeks 12)
       ['800 ortam ışığının kendisidir; esik = ortam / 2 olduğu için yarıya bölünür.', '1600, 800 * 2 olurdu; kodda çarpma (*) değil bölme (/) var.', '2 bölen sayıdır, sonuç değil; 800 / 2 = 400.'],
-      ['650 > 400 koşulu doğrudur; else (susma) kısmı değil, if (ötme) kısmı çalışır.', 'Karşılaştırma sonucu kartı yeniden başlatmaz; sadece if veya else dalı seçilir.', 'tone(BUZZER, 1000) sabit 1000 Hz üretir; sesi azaltan bir kod yok.'],
+      ['650 > 400 koşulu doğrudur; else (susma) kısmı değil, if (ötme) kısmı çalışır.', 'tone(BUZZER, 1000) süresiz çalar; noTone gelmeden kendiliğinden susmaz.', 'tone(BUZZER, 1000) sabit 1000 Hz üretir; sesi azaltan bir kod yok.'],
       ['400 > 400 yanlıştır (eşitlik büyük değildir); if çalışmaz, buzzer ötmez.', '400 > 400 geçerli bir karşılaştırmadır; hata vermez, sadece "yanlış" (false) üretir.', 'tone ya 1000 Hz çalar ya da noTone ile tamamen susar; "yarım ses" yoktur.'],
       ['Sürekli tekrar eden fonksiyon setup değil, loop\'tur.', 'setup ışık değişimini izlemez; sadece kart açılınca 1 kez çalışır.', 'Saniyede ~20 kez çalışan fonksiyon loop\'tur, setup değil.'],
       ['1 kez çalışan setup\'tır; loop her 50 ms\'de bir tekrar eder.', '50, bekleme süresidir (milisaniye); 1 saniyede 1000 / 50 = 20 tur atar.', '1000 ms 1 saniyedir; her tur 1 ms değil 50 ms sürer.']
@@ -847,10 +997,17 @@ const TAHMIN_YANLIS_NEDEN = {
     ],
     14: [ // Dedektif (seviye 15 -> indeks 14)
       ['Eşik açılışta karanlıkta ölçüldüğü için çok düşük kurulur; normal çalışmaz.', 'Elini çekince ışık düşük eşiğin üstüne çıkar ve buzzer sürekli öter.', 'Koşul (>) değişmedi; sadece eşik çok düşük kaldığı için susmaz.'],
-      ['esik sadece setup() içinde 1 kez hesaplanır; loop() içinde kendini güncellemez.', 'Oda yarıdan fazla kararınca isik hep esik\'ten küçük kalır; yani ötmez, susar.', 'Işık azalınca Arduino kapanmaz; sadece else dalı çalışır.'],
+      ['esik sadece setup() içinde 1 kez hesaplanır; loop() içinde kendini güncellemez.', 'Oda yarıdan fazla kararınca isik hep esik\'ten küçük kalır; yani ötmez, susar.', 'Işık Anahtarı kodunda frekans sabit 1000 Hz\'tir; ışık azalınca kalınlaşmaz, eşik altında susar.'],
       ['tone sadece analog pinlerde değil, dijital pinlerde (ör. pin 8) de çalışır.', 'Pin numarası değişmek > işaretini değiştirmez; ses ters çalışmaz.', '8 geçerli bir dijital pin numarasıdır; kod hatasız derlenir.'],
       ['0–255 analogWrite (PWM) aralığıdır; analogRead 10 bit (0–1023) okur.', 'analogRead yüzde (0–100) değil, 1024 basamak (0–1023) verir.', '5 V gerilimdir; analogRead bunu 0–1023 arası tam sayıya çevirir.'],
-      ['5 V gelmezse A0 5 V\'a değil 10 kΩ üzerinden GND\'ye (0 V) bağlı kalır; 1023 değil 0\'a yakın okur.', '5 V kopunca gerilim bölücü üstten beslenemez; ölçüm 0\'a düşer.', 'Kablo çıkması kısa devre yapmaz; devreye ve karta hiçbir zarar gelmez.']
+      ['5 V gelmezse A0 5 V\'a değil 10 kΩ üzerinden GND\'ye (0 V) bağlı kalır; 1023 değil 0\'a yakın okur.', '5 V kopunca gerilim bölücü üstten beslenemez; ölçüm 0\'a düşer.', '10 kΩ direnç A0\'ı GND\'ye çektiği için pin havada kalmaz; rastgele değil 0\'a yakın okur.']
+    ],
+    17: [ // Tuzak Turu: Arduino gibi düşün (S01 Lv18 -> indeks 17)
+      ['300 > 300 yanlıştır (eşitlik büyük sayılmaz); ilk ve son durumda susar.', '300 > 300 yanlış, 301 > 300 doğrudur; tam tersi değil, Susar → Öter → Susar.', '301 > 300 doğrudur (ortada öter), 300 > 300 yanlıştır (sonda susar).'],
+      ['esik bir int (tam sayı) değişkenidir; ondalıklı 400.5 tutamaz, küsuratı atıp 400 yapar.', 'Tam sayı bölmesi yukarı yuvarlamaz, küsuratı atar: 801 / 2 = 400.', 'esik = 400 olur ama 400 > 400 yanlış olduğu için buzzer ötmez, susar.'],
+      ['setup içinde başa int yazılınca global esik hiç değişmez, 0 kalır; 120 > 0 doğrudur.', 'C++\'ta yerel değişkenin globalle aynı adda olması (gölgeleme) derleme hatası değildir.', 'loop sürekli 120 > 0 doğru gördüğü için 1 kez bip değil, sürekli öter.'],
+      ['>= "büyük ya da eşit" demektir: 400 >= 400 doğrudur, yani 400\'de susmaz, öter.', '400 >= 400 doğrudur (öter), 399 >= 400 yanlıştır (susar); sırası Öter → Susar → Öter.', '399 >= 400 yanlıştır; ortadaki adımda else çalışıp buzzer\'ı susturur.'],
+      ['tone 10 ms sonra sesi kendisi keser, sonra 40 ms daha delay beklenir; düz ses olmaz.', 'Aydınlıkta her 50 ms\'de bir 10 ms ses üretilir; tamamen sessiz kalmaz.', 'tone\'un 3. parametresi saniye değil milisaniyedir (10 ms = saniyenin yüzde biri).']
     ]
   },
   b01: {
@@ -866,14 +1023,21 @@ const TAHMIN_YANLIS_NEDEN = {
       ['Basma anı HIGH→LOW, bırakma anı LOW→HIGH\'dır; tetiklenme anı değişir.', 'Koşul sadece bırakma anında 1 kez doğru olur; sürekli yanıp sönmez.', 'Bırakma anında (LOW→HIGH) normal biçimde çalışır.'],
       ['Lamba anahtarı için bool hafıza ve kenar yakalama gerekir; burada sadece HIGH/LOW değişti.', 'Serbestken (HIGH) yanar; yani hiç yanmaz değil, basmazsan yanık olur.', 'HIGH geçerli bir sabittir; kod hata vermez.'],
       ['İlk basışta onceki zaten HIGH olduğu için yanar; sorun basılı tutarken her 30 ms\'de terslenmesidir.', 'onceki sadece 1. buton (Yeşil) için kullanılır; Sarı LED etkilenmez.', 'onceki = simdi; satırını silmek sözdizimi hatası değildir; kod derlenir.'],
-      ['pinMode unutmak kısa devre yapmaz; pin giriş modunda kaldığı için akım çok düşüktür, kart yanmaz.', 'Her LED\'in kendi pinMode satırı vardır; Kırmızı LED etkilenmez.', 'Arduino pinleri varsayılan INPUT başlar; OUTPUT yapılmadan LED normal parlaklıkta yanmaz.']
+      ['pinMode yazmamak sözdizimi hatası değildir; kod hatasız derlenir ve yüklenir, sadece pin INPUT kalır.', 'Her LED\'in kendi pinMode satırı vardır; Kırmızı LED etkilenmez.', 'Arduino pinleri varsayılan INPUT başlar; OUTPUT yapılmadan LED normal parlaklıkta yanmaz.']
     ],
     14: [ // Dedektif
       ['Dirençsiz yüksek akım LED\'in ömrünü kısaltır ve yakar; uzatmaz.', '220 Ω olmadan akım 40 mA pin sınırını kolayca aşar; ciddi zarar riski vardır.', 'LED\'in rengi yapıldığı yarıiletkene bağlıdır; direnç rengi değiştirmez.'],
       ['OUTPUT + HIGH pini GND\'ye bağlamak kısa devredir; hızlı çalışmaz, pine zarar verir.', 'Buton pininin LED parlaklığıyla ilgisi yoktur.', '5 V ile GND arasında direnç kalmadığı için yüzlerce mA geçer; tehlikelidir.'],
       ['Sarı LED\'in de dönüş yolu aynı ortak GND rayındadır; o da yanmaz.', 'GND olmadan elektrik halkası tamamlanmaz; hiçbir LED yanamaz.', 'Yeşil LED de aynı GND rayına bağlıdır; o da çalışmaz.'],
-      ['Arduino aynı anda birden fazla pini sorunsuz okur; kilitlenmez.', 'loop() her turda 3 butonu da sırayla okur; biri diğerini engellemez.', '3. butona basmak Yeşil veya Sarı\'nın kodunu durdurmaz; hepsi bağımsızdır.'],
-      ['Tek renkli LED ters takılınca başka renkte yanmaz; hiç akım geçirmez.', 'Bir LED\'in ters takılması açık devre gibidir; diğer LED ve butonları etkilemez.', 'Ters LED akım geçirmediği için kısa devre oluşmaz; Arduino reset atmaz.']
+      ['onceki = simdi; satırı kenar yakaladığı için 1. butona basılı tutulsa bile Yeşil LED yanıp sönmez, yalnızca 1 kez durum değiştirir.', 'loop() her turda 3 butonu da sırayla okur; biri diğerini engellemez.', '3. butona basmak Yeşil veya Sarı\'nın kodunu durdurmaz; hepsi bağımsızdır.'],
+      ['Ters takılan diyot/LED hiç akım geçirmez; çok sönük bile yanmaz, tamamen karanlık kalır.', 'Bir LED\'in ters takılması açık devre gibidir; diğer LED ve butonları etkilemez.', 'Ters LED akım geçirmediği için kısa devre oluşmaz; Arduino reset atmaz.']
+    ],
+    17: [ // Tuzak Turu: Arduino gibi düşün (B01 Lv18 -> indeks 17)
+      ['1. butona 5 kez (tek sayı) basıldığı için Yeşil LED yanık kalmıştır; sadece Kırmızı değil.', '2. butona (Sarı · buzdolabı) basılı tutulduğu için Sarı LED SÖNÜKTÜR.', '2. buton basılı tutulduğu için Sarı LED söner; üçü birden yanmaz.'],
+      ['İlk turda onceki = LOW olur; sonraki turlarda onceki == HIGH yanlış kalır, yanıp sönmez.', 'Koşul onceki == HIGH && simdi == LOW (basma anı); parmağını çekince değil basınca yanar.', 'İlk basma anında koşul 1 kez doğru olur ve Yeşil LED yanar.'],
+      ['Bu if\'in else\'i yoktur; C++\'ta if (...); boş bir komut olarak hatasız derlenir.', 'Süslü parantezdeki yesilAcik = !yesilAcik; her 30 ms\'de koşulsuz çalışır; hep sönük kalmaz.', 'Sadece Yeşil LED\'in if satırına ; eklendi; Sarı ve Kırmızı etkilenmez.'],
+      ['|| (VEYA) yüzünden hiç basmazken bile onceki == HIGH her turda doğru olur; normal çalışmaz.', 'Her 30 ms\'de yesilAcik terslendiği için Yeşil LED sürekli yanıp söner, sönük kalmaz.', '|| geçerli bir C++ operatörüdür; kod derleme hatası vermez.'],
+      ['Başlangıç false (sönük). Tek sayılarda yanık, çift sayılarda (2, 4, 6, 8, 10) sönük olur.', 'Her basış durumu 1 kez tersler; 10 kez otomatik yanıp sönmez.', 'Arduino her basışı tek tek sayıp tersler; hiçbir zaman kilitlenmez.']
     ]
   }
 };
