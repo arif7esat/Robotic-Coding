@@ -167,6 +167,7 @@ select{height:54px;border:1px solid var(--line);border-radius:12px;background:#f
 <script src="ortak.js?v=20261217"></script>
 <script>
 const $ = s => document.querySelector(s);
+const EN_FAZLA_OYUNCU = 60;
 /* Durum her değişiklikte kaydedilir: sayfa yenilenince ya da geri gelince kaldığı yerden devam eder. */
 let D = temizDurum(kayit.al('ky-ogretmen', null)) || yeniDurum();
 const urlDers = new URLSearchParams(location.search).get('ders');
@@ -226,7 +227,6 @@ function yeniDurum(oda) {
 const kaydet = () => kayit.yaz('ky-ogretmen', D);
 let ag = null, sayac = null;
 /* Mesaj seli tahtayı dondurmasın: çizim, kayıt ve yayın seyreltilir */
-const EN_FAZLA_OYUNCU = 60;
 let yanlisGoren = new Set();                            // bellek içi tekilleştirme (localStorage'a ID yazılmaz)
 let inceleAcik = false, incAdim = 0, incSecim = null;
 let cizBekliyor = false, kayitZ = null, yayinZ = null;
